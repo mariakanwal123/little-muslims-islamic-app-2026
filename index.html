@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🌙 Little Muslims — Islamic Learning App for Kids</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800;900&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root { --gold:#FFD700;--teal:#00BFA5;--purple:#7C4DFF;--pink:#FF4081;--green:#00E676;--blue:#448AFF;--bg:#0a0a1a; }
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);font-family:'Nunito',sans-serif;min-height:100vh;overflow-x:hidden;}
+.stars-canvas{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden;}
+.star-dot{position:absolute;border-radius:50%;background:white;animation:twinkle var(--d,3s) ease-in-out infinite;animation-delay:var(--delay,0s);}
+@keyframes twinkle{0%,100%{opacity:.2;transform:scale(1);}50%{opacity:1;transform:scale(1.4);}}
+.islamic-pattern{position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.025;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100'%3E%3Cpolygon fill='%23FFD700' points='50,5 61,35 95,35 68,57 79,91 50,70 21,91 32,57 5,35 39,35'/%3E%3C/svg%3E");background-size:80px 80px;}
+.mosque-bg{position:fixed;bottom:0;left:0;right:0;pointer-events:none;z-index:0;height:200px;opacity:.07;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 200'%3E%3Crect x='450' y='80' width='300' height='120' fill='%23FFD700'/%3E%3Cellipse cx='600' cy='80' rx='80' ry='60' fill='%23FFD700'/%3E%3Crect x='570' y='0' width='20' height='90' fill='%23FFD700'/%3E%3Crect x='180' y='120' width='80' height='80' fill='%23FFD700'/%3E%3Cellipse cx='220' cy='120' rx='40' ry='30' fill='%23FFD700'/%3E%3Crect x='208' y='60' width='10' height='65' fill='%23FFD700'/%3E%3Crect x='940' y='120' width='80' height='80' fill='%23FFD700'/%3E%3Cellipse cx='980' cy='120' rx='40' ry='30' fill='%23FFD700'/%3E%3Crect x='968' y='60' width='10' height='65' fill='%23FFD700'/%3E%3C/svg%3E") center bottom/cover no-repeat;}
+.float-emoji{position:fixed;pointer-events:none;z-index:0;font-size:24px;opacity:.07;animation:floatUp var(--dur,8s) linear infinite;animation-delay:var(--del,0s);}
+@keyframes floatUp{0%{transform:translateY(100vh) rotate(0deg);opacity:0;}10%{opacity:.07;}90%{opacity:.07;}100%{transform:translateY(-100px) rotate(360deg);opacity:0;}}
+.app-header{position:relative;z-index:10;text-align:center;padding:20px 16px 8px;background:linear-gradient(180deg,rgba(10,10,26,.98) 0%,transparent 100%);}
+.app-logo{font-family:'Fredoka One',cursive;font-size:clamp(28px,6vw,48px);background:linear-gradient(135deg,#FFD700,#FFA500,#FF6B6B,#FFD700);background-size:300%;-webkit-background-clip:text;-webkit-text-fill-color:transparent;animation:shimmer 4s linear infinite;filter:drop-shadow(0 0 20px rgba(255,215,0,.4));}
+@keyframes shimmer{0%{background-position:0%}100%{background-position:300%}}
+.app-sub{font-size:13px;color:rgba(255,255,255,.5);letter-spacing:2px;text-transform:uppercase;margin-top:4px;}
+.tab-bar{position:sticky;top:0;z-index:100;display:flex;overflow-x:auto;gap:0;padding:8px 12px;background:rgba(10,10,26,.97);backdrop-filter:blur(20px);border-bottom:1px solid rgba(255,215,0,.15);scrollbar-width:none;}
+.tab-bar::-webkit-scrollbar{display:none;}
+.tab-btn{flex-shrink:0;padding:10px 16px;border-radius:50px;border:2px solid transparent;background:rgba(255,255,255,.05);color:rgba(255,255,255,.5);font-family:'Fredoka One',cursive;font-size:13px;cursor:pointer;transition:all .3s;margin-right:8px;white-space:nowrap;}
+.tab-btn:hover{color:white;border-color:rgba(255,215,0,.4);}
+.tab-btn.active{color:#0a0a1a;font-weight:700;box-shadow:0 4px 20px rgba(255,215,0,.4);transform:translateY(-1px);}
+.tab-btn.t0.active{background:linear-gradient(135deg,#FFD700,#FFA500);}
+.tab-btn.t1.active{background:linear-gradient(135deg,#00BFA5,#00897B);}
+.tab-btn.t2.active{background:linear-gradient(135deg,#7C4DFF,#651FFF);}
+.tab-btn.t3.active{background:linear-gradient(135deg,#FF4081,#F50057);}
+.tab-btn.t4.active{background:linear-gradient(135deg,#448AFF,#2979FF);}
+.panel{display:none;position:relative;z-index:1;}
+.panel.active{display:block;}
+.content{max-width:800px;margin:0 auto;padding:24px 16px 80px;position:relative;z-index:1;}
+.section-hero{text-align:center;padding:20px 0 28px;}
+.section-emoji{font-size:56px;display:block;margin-bottom:10px;animation:bounce 2s ease-in-out infinite;}
+@keyframes bounce{0%,100%{transform:translateY(0);}50%{transform:translateY(-12px);}}
+.section-title{font-family:'Fredoka One',cursive;font-size:clamp(22px,5vw,34px);color:white;}
+.section-title span{background:linear-gradient(135deg,#FFD700,#FF6B6B);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.section-desc{color:rgba(255,255,255,.5);font-size:14px;margin-top:6px;}
+.card{background:rgba(255,255,255,.04);border:2px solid rgba(255,255,255,.08);border-radius:20px;padding:20px;margin-bottom:16px;position:relative;overflow:hidden;transition:transform .3s,box-shadow .3s;}
+.card:hover{transform:translateY(-2px);}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,transparent,var(--cc,#FFD700),transparent);}
+.card-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:8px;}
+.card-title{font-family:'Fredoka One',cursive;font-size:20px;color:white;}
+.badge{padding:5px 14px;border-radius:50px;font-size:12px;font-weight:800;letter-spacing:1px;color:#0a0a1a;background:var(--cc,#FFD700);}
+.arabic{font-family:'Amiri',serif;font-size:clamp(18px,4vw,26px);color:var(--cc,#FFD700);text-align:right;direction:rtl;line-height:2;background:rgba(255,215,0,.05);border-radius:12px;padding:14px 18px;margin-bottom:8px;border:1px solid rgba(255,215,0,.1);}
+.translit{font-size:13px;color:rgba(255,255,255,.6);font-style:italic;line-height:1.8;padding:0 4px;margin-bottom:6px;}
+.meaning{font-size:14px;color:rgba(255,255,255,.85);line-height:1.7;padding:10px 14px;background:rgba(255,255,255,.03);border-left:3px solid var(--cc,#FFD700);border-radius:0 10px 10px 0;margin-bottom:10px;}
+.step-row{display:flex;align-items:flex-start;gap:12px;margin-bottom:14px;padding:12px;background:rgba(255,255,255,.03);border-radius:12px;}
+.step-num{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;background:var(--cc,#FFD700);color:#0a0a1a;font-size:13px;font-weight:900;flex-shrink:0;margin-top:2px;}
+.step-label{font-family:'Fredoka One',cursive;color:var(--cc,#FFD700);font-size:15px;margin-bottom:4px;}
+50%{box-shadow:0 0 0 12px rgba(255,215,0,0);}}
+.info-box{background:rgba(255,255,255,.05);border-radius:12px;padding:14px;margin:12px 0;border:1px solid rgba(255,255,255,.1);}
+.info-title{font-family:'Fredoka One',cursive;font-size:15px;margin-bottom:6px;}
+.info-body{font-size:13px;color:rgba(255,255,255,.7);line-height:1.7;}
+.day-card{background:rgba(255,255,255,.04);border:2px solid rgba(255,255,255,.08);border-radius:18px;padding:18px;margin-bottom:12px;position:relative;overflow:hidden;transition:all .3s;}
+.day-card:hover{border-color:rgba(255,215,0,.25);}
+.day-card::before{content:'';position:absolute;top:0;left:0;bottom:0;width:4px;background:var(--dc,#FFD700);border-radius:4px 0 0 4px;}
+.day-tag{display:inline-flex;align-items:center;gap:6px;padding:3px 12px;border-radius:20px;font-size:11px;font-weight:800;letter-spacing:1px;margin-bottom:10px;color:var(--dc,#FFD700);background:rgba(255,215,0,.1);}
+.day-title{font-family:'Fredoka One',cursive;font-size:17px;color:white;margin-bottom:8px;}
+.act-card{border-radius:18px;padding:18px;margin-bottom:12px;border:2px solid rgba(255,255,255,.07);transition:transform .3s;}
+.act-card:hover{transform:scale(1.01);}
+.act-icon{font-size:38px;margin-bottom:8px;display:block;}
+.act-title{font-family:'Fredoka One',cursive;font-size:19px;color:white;margin-bottom:5px;}
+.act-desc{font-size:13px;color:rgba(255,255,255,.75);line-height:1.6;}
+.act-tip{margin-top:8px;padding:8px 12px;background:rgba(0,0,0,.2);border-radius:10px;font-size:12px;color:rgba(255,255,255,.55);border-left:3px solid rgba(255,255,255,.25);}
+.bg-namaz{background:radial-gradient(ellipse 80% 60% at 50% -10%,rgba(255,215,0,.08) 0%,transparent 70%),radial-gradient(ellipse 40% 40% at 90% 90%,rgba(0,191,165,.06) 0%,transparent 60%),#0a0a1a;}
+.bg-dua{background:radial-gradient(ellipse 70% 50% at 20% 30%,rgba(124,77,255,.08) 0%,transparent 60%),radial-gradient(ellipse 50% 50% at 80% 70%,rgba(255,64,129,.06) 0%,transparent 60%),#0a0a1a;}
+.bg-30d{background:radial-gradient(ellipse 60% 60% at 70% 20%,rgba(0,230,118,.07) 0%,transparent 60%),radial-gradient(ellipse 40% 40% at 20% 80%,rgba(68,138,255,.06) 0%,transparent 60%),#0a0a1a;}
+.bg-ay{background:radial-gradient(ellipse 80% 40% at 50% 100%,rgba(255,109,0,.07) 0%,transparent 60%),radial-gradient(ellipse 40% 60% at 10% 10%,rgba(255,215,0,.05) 0%,transparent 60%),#0a0a1a;}
+.bg-act{background:radial-gradient(ellipse 60% 60% at 30% 40%,rgba(0,191,165,.07) 0%,transparent 60%),radial-gradient(ellipse 50% 50% at 80% 20%,rgba(124,77,255,.06) 0%,transparent 60%),#0a0a1a;}
+.footer-cta{text-align:center;padding:30px 20px;border-top:1px solid rgba(255,215,0,.1);margin-top:20px;}
+.footer-name{font-family:'Fredoka One',cursive;font-size:18px;color:#FFD700;}
+.footer-mail{font-size:13px;color:rgba(255,255,255,.3);}
+.footer-mail a{color:rgba(255,215,0,.6);text-decoration:none;}
+::-webkit-scrollbar{width:4px;}
+::-webkit-scrollbar-track{background:#0a0a1a;}
+::-webkit-scrollbar-thumb{background:rgba(255,215,0,.3);border-radius:2px;}
+@media(max-width:480px){.arabic{font-size:18px;}.card{padding:14px;}.day-card{padding:14px;}}
+</style>
+</head>
+<body>
+
+<div class="stars-canvas" id="starsCanvas"></div>
+<div class="islamic-pattern"></div>
+<div class="mosque-bg"></div>
+<div class="float-emoji" style="left:5%;--dur:12s;--del:0s">🌙</div>
+<div class="float-emoji" style="left:15%;--dur:15s;--del:3s">⭐</div>
+<div class="float-emoji" style="left:30%;--dur:10s;--del:6s">🕌</div>
+<div class="float-emoji" style="left:50%;--dur:14s;--del:2s">📿</div>
+<div class="float-emoji" style="left:70%;--dur:11s;--del:8s">🌟</div>
+<div class="float-emoji" style="left:85%;--dur:13s;--del:4s">🤲</div>
+<div class="float-emoji" style="left:92%;--dur:9s;--del:1s">🌙</div>
+
+<div class="app-header">
+  <div class="app-logo">🌙 Little Muslims</div>
+  <div class="app-sub">Islamic Learning for Kids · Ramadan 2026</div>
+  <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:14px;padding-bottom:6px;">
+    <button onclick="downloadApp()" style="display:inline-flex;align-items:center;gap:10px;padding:11px 22px;border-radius:50px;border:none;background:linear-gradient(135deg,#FFD700,#FFA500);color:#0a0a1a;font-family:'Fredoka One',cursive;font-size:15px;cursor:pointer;box-shadow:0 4px 20px rgba(255,215,0,0.45);transition:all 0.3s;" onmouseover="this.style.transform='scale(1.06)'" onmouseout="this.style.transform='scale(1)'">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="#0a0a1a"><path d="M12 16l-5-5 1.41-1.41L11 13.17V4h2v9.17l2.59-2.58L17 11l-5 5zm-7 4h14v-2H5v2z"/></svg>
+      ⬇ Download App
+    </button>
+
+  </div>
+</div>
+
+<nav class="tab-bar">
+  <button class="tab-btn t0 active" onclick="showTab(0,this)">🕌 Namaz</button>
+  <button class="tab-btn t1" onclick="showTab(1,this)">🤲 Sehri & Iftari</button>
+  <button class="tab-btn t2" onclick="showTab(2,this)">📿 30 Days Duas</button>
+  <button class="tab-btn t3" onclick="showTab(3,this)">📖 30 Days Ayahs</button>
+  <button class="tab-btn t4" onclick="showTab(4,this)">🌟 30 Days Activities</button>
+</nav>
+
+<!-- ══════════════════════════════════════════════════════ -->
+<!--                    TAB 0: NAMAZ                       -->
+<!-- ══════════════════════════════════════════════════════ -->
+<div id="tab-0" class="panel active bg-namaz">
+<div class="content">
+<div class="section-hero">
+  <span class="section-emoji">🕌</span>
+  <div class="section-title">How to Pray <span>Namaz</span></div>
+  <div class="section-desc">Complete step-by-step guide — Wudu + All 5 Prayers with Arabic & Voice 🔊</div>
+</div>
+
+<!-- WUDU -->
+<div class="card" style="--cc:#00BFA5">
+  <div class="card-header">
+    <div class="card-title">💧 Wudu — Purification First!</div>
+    <div class="badge" style="background:#00BFA5">Before Namaz</div>
+  </div>
+  <div class="info-box"><div class="info-title" style="color:#00BFA5">📖 Why Wudu?</div><div class="info-body">Allah says in the Quran (5:6): "O you who believe, when you rise for prayer, wash your faces and your hands to the elbows, wipe your heads, and wash your feet to the ankles." Wudu purifies us before we stand in front of Allah.</div></div>
+  <div class="step-row" style="--cc:#00BFA5"><div class="step-num">1</div><div><div class="step-label">Niyyah & Bismillah</div><div class="info-body">Make intention in your heart for Wudu. Say Bismillah (In the name of Allah).</div></div></div>
+  <div class="step-row" style="--cc:#00BFA5"><div class="step-num">2</div><div><div class="step-label">Wash Hands (3×)</div><div class="info-body">Wash both hands up to the wrists three times, starting with the right hand.</div></div></div>
+  <div class="step-row" style="--cc:#00BFA5"><div class="step-num">3</div><div><div class="step-label">Rinse Mouth (3×)</div><div class="info-body">Take water into your mouth and rinse it three times.</div></div></div>
+  <div class="step-row" style="--cc:#00BFA5"><div class="step-num">4</div><div><div class="step-label">Rinse Nose (3×)</div><div class="info-body">Sniff water into your nose and blow it out three times.</div></div></div>
+  <div class="step-row" style="--cc:#00BFA5"><div class="step-num">5</div><div><div class="step-label">Wash Face (3×)</div><div class="info-body">Wash your entire face — from forehead to chin, ear to ear — three times.</div></div></div>
+  <div class="step-row" style="--cc:#00BFA5"><div class="step-num">6</div><div><div class="step-label">Wash Arms (3×)</div><div class="info-body">Wash right arm up to and including the elbow 3 times, then left arm 3 times.</div></div></div>
+  <div class="step-row" style="--cc:#00BFA5"><div class="step-num">7</div><div><div class="step-label">Wipe Head (1×)</div><div class="info-body">Wet your hands and wipe the entire head from front to back once.</div></div></div>
+  <div class="step-row" style="--cc:#00BFA5"><div class="step-num">8</div><div><div class="step-label">Wipe Ears (1×)</div><div class="info-body">With the same wet hands, wipe the inside and outside of both ears once.</div></div></div>
+  <div class="step-row" style="--cc:#00BFA5"><div class="step-num">9</div><div><div class="step-label">Wash Feet (3×)</div><div class="info-body">Wash right foot up to and including the ankle 3 times, then left foot 3 times.</div></div></div>
+  <!-- Dua after wudu -->
+  <div style="margin-top:10px">
+    <div class="step-label" style="color:#00BFA5;margin-bottom:8px">🤲 Dua After Wudu:</div>
+    <div class="arabic" style="--cc:#00BFA5;color:#00BFA5">أَشْهَدُ أَنْ لَا إِلٰهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ وَأَشْهَدُ أَنَّ مُحَمَّدًا عَبْدُهُ وَرَسُولُهُ</div>
+    <div class="translit">Ash-hadu an la ilaha illallahu wahdahu la shareeka lah, wa ash-hadu anna Muhammadan 'abduhu wa rasuluh</div>
+    <div class="meaning" style="border-color:#00BFA5">🌟 "I bear witness that there is no god but Allah alone, with no partner, and I bear witness that Muhammad is His slave and Messenger." (Muslim 234)</div>
+  </div>
+</div>
+
+<!-- FULL NAMAZ STEPS -->
+<div class="card" style="--cc:#FFD700">
+  <div class="card-header">
+    <div class="card-title">🕌 Complete Namaz — Step by Step</div>
+    <div class="badge">All Prayers</div>
+  </div>
+  <div class="info-box"><div class="info-title" style="color:#FFD700">📌 Before You Begin</div><div class="info-body">Face the Qibla (towards Makkah). Stand straight. Make sure you have done Wudu. Wear clean clothes. Pray on a clean surface (prayer mat). Make intention (niyyah) in your heart.</div></div>
+
+  <!-- STEP 1 -->
+  <div class="step-row"><div class="step-num">1</div>
+  <div style="flex:1">
+    <div class="step-label">Niyyah — Intention</div>
+    <div class="info-body" style="margin-bottom:10px">Make the intention in your heart for which prayer you are offering. You don't have to say it out loud — the intention is in the heart. But saying it aloud is a beautiful practice. All niyyah for all prayers are below! 👇</div>
+  </div></div>
+</div><!-- close main namaz card -->
+
+<!-- ═══════════ NIYYAH CARDS FOR ALL PRAYERS ═══════════ -->
+<div class="card" style="--cc:#FFD700">
+  <div class="card-header">
+    <div class="card-title">🌅 FAJR — Niyyah (Intentions)</div>
+    <div class="badge">Dawn Prayer</div>
+  </div>
+
+  <div class="info-body" style="color:#FFD700;font-family:'Fredoka One',cursive;font-size:15px;margin-bottom:10px">☀️ 2 Rak'at Sunnah Mu'akkadah (before Fard)</div>
+  <div class="arabic">نَوَيْتُ أَنْ أُصَلِّيَ لِلَّهِ تَعَالَى رَكْعَتَيِ الْفَجْرِ سُنَّةَ رَسُولِهِ مُتَوَجِّهًا إِلَى الْكَعْبَةِ الشَّرِيفَةِ</div>
+  <div class="translit">Nawaitu an usalliya lillahi ta'ala rak'atayi-l-fajri sunnata rasulih mutawajjihan ilal-ka'batish-sharifah</div>
+  <div class="meaning">"I intend to offer two rak'at Sunnah of Fajr prayer for Allah, facing the Noble Ka'bah."</div>
+
+  <div class="info-body" style="color:#FFD700;font-family:'Fredoka One',cursive;font-size:15px;margin:14px 0 10px">🌟 2 Rak'at Fard (Obligatory)</div>
+  <div class="arabic">نَوَيْتُ أَنْ أُصَلِّيَ لِلَّهِ تَعَالَى رَكْعَتَيِ الْفَجْرِ فَرْضًا مُتَوَجِّهًا إِلَى الْكَعْبَةِ الشَّرِيفَةِ</div>
+  <div class="translit">Nawaitu an usalliya lillahi ta'ala rak'atayi-l-fajri fardan mutawajjihan ilal-ka'batish-sharifah</div>
+  <div class="meaning">"I intend to offer two fard rak'at of Fajr prayer for Allah, facing the Noble Ka'bah."</div>
+</div>
+
+<div class="card" style="--cc:#FFA500">
+  <div class="card-header">
+    <div class="card-title">☀️ DHUHR — Niyyah (Intentions)</div>
+    <div class="badge" style="background:#FFA500">Midday Prayer</div>
+  </div>
+
+  <div class="info-body" style="color:#FFA500;font-family:'Fredoka One',cursive;font-size:15px;margin-bottom:10px">☀️ 4 Rak'at Sunnah Mu'akkadah (before Fard)</div>
+  <div class="arabic" style="color:#FFA500;border-color:rgba(255,165,0,.15)">نَوَيْتُ أَنْ أُصَلِّيَ لِلَّهِ تَعَالَى أَرْبَعَ رَكَعَاتِ الظُّهْرِ سُنَّةَ رَسُولِهِ مُتَوَجِّهًا إِلَى الْكَعْبَةِ الشَّرِيفَةِ</div>
+  <div class="translit">Nawaitu an usalliya lillahi ta'ala arba'a raka'atid-duhri sunnata rasulih mutawajjihan ilal-ka'batish-sharifah</div>
+  <div class="meaning" style="border-color:#FFA500">"I intend to offer four rak'at Sunnah of Dhuhr prayer for Allah, facing the Noble Ka'bah."</div>
+
+  <div class="info-body" style="color:#FFA500;font-family:'Fredoka One',cursive;font-size:15px;margin:14px 0 10px">🌟 4 Rak'at Fard (Obligatory)</div>
+  <div class="arabic" style="color:#FFA500;border-color:rgba(255,165,0,.15)">نَوَيْتُ أَنْ أُصَلِّيَ لِلَّهِ تَعَالَى أَرْبَعَ رَكَعَاتِ الظُّهْرِ فَرْضًا مُتَوَجِّهًا إِلَى الْكَعْبَةِ الشَّرِيفَةِ</div>
+  <div class="translit">Nawaitu an usalliya lillahi ta'ala arba'a raka'atid-duhri fardan mutawajjihan ilal-ka'batish-sharifah</div>
+  <div class="meaning" style="border-color:#FFA500">"I intend to offer four fard rak'at of Dhuhr prayer for Allah, facing the Noble Ka'bah."</div>
+
+  <div class="info-body" style="color:#FFA500;font-family:'Fredoka One',cursive;font-size:15px;margin:14px 0 10px">🌙 2 Rak'at Sunnah Mu'akkadah (after Fard)</div>
+  <div class="arabic" style="color:#FFA500;border-color:rgba(255,165,0,.15)">نَوَيْتُ أَنْ أُصَلِّيَ لِلَّهِ تَعَالَى رَكْعَتَيِ الظُّهْرِ سُنَّةَ رَسُولِهِ مُتَوَجِّهًا إِلَى الْكَعْبَةِ الشَّرِيفَةِ</div>
+  <div class="translit">Nawaitu an usalliya lillahi ta'ala rak'atayi-d-duhri sunnata rasulih mutawajjihan ilal-ka'batish-sharifah</div>
+  <div class="meaning" style="border-color:#FFA500">"I intend to offer two rak'at Sunnah of Dhuhr prayer for Allah, facing the Noble Ka'bah."</div>
+
+  <div class="info-body" style="color:#FFA500;font-family:'Fredoka One',cursive;font-size:15px;margin:14px 0 10px">💛 2 Rak'at Nafl (after Sunnah)</div>
+  <div class="arabic" style="color:#FFA500;border-color:rgba(255,165,0,.15)">نَوَيْتُ أَنْ أُصَلِّيَ لِلَّهِ تَعَالَى رَكْعَتَيْنِ نَفْلًا مُتَوَجِّهًا إِلَى الْكَعْبَةِ الشَّرِيفَةِ</div>
+  <div class="translit">Nawaitu an usalliya lillahi ta'ala rak'ataini naflan mutawajjihan ilal-ka'batish-sharifah</div>
+  <div class="meaning" style="border-color:#FFA500">"I intend to offer two nafl rak'at for Allah, facing the Noble Ka'bah."</div>
+</div>
+
+<div class="card" style="--cc:#FF8C00">
+  <div class="card-header">
+    <div class="card-title">🌤️ ASR — Niyyah (Intentions)</div>
+    <div class="badge" style="background:#FF8C00">Afternoon Prayer</div>
+  </div>
+
+  <div class="info-body" style="color:#FF8C00;font-family:'Fredoka One',cursive;font-size:15px;margin-bottom:10px">☀️ 4 Rak'at Sunnah Ghayr Mu'akkadah (before Fard)</div>
+  <div class="arabic" style="color:#FF8C00;border-color:rgba(255,140,0,.15)">نَوَيْتُ أَنْ أُصَلِّيَ لِلَّهِ تَعَالَى أَرْبَعَ رَكَعَاتِ الْعَصْرِ سُنَّةَ رَسُولِهِ مُتَوَجِّهًا إِلَى الْكَعْبَةِ الشَّرِيفَةِ</div>
+  <div class="translit">Nawaitu an usalliya lillahi ta'ala arba'a raka'atil-asri sunnata rasulih mutawajjihan ilal-ka'batish-sharifah</div>
+  <div class="meaning" style="border-color:#FF8C00">"I intend to offer four rak'at Sunnah of Asr prayer for Allah, facing the Noble Ka'bah."</div>
+
+  <div class="info-body" style="color:#FF8C00;font-family:'Fredoka One',cursive;font-size:15px;margin:14px 0 10px">🌟 4 Rak'at Fard (Obligatory)</div>
+  <div class="arabic" style="color:#FF8C00;border-color:rgba(255,140,0,.15)">نَوَيْتُ أَنْ أُصَلِّيَ لِلَّهِ تَعَالَى أَرْبَعَ رَكَعَاتِ الْعَصْرِ فَرْضًا مُتَوَجِّهًا إِلَى الْكَعْبَةِ الشَّرِيفَةِ</div>
+  <div class="translit">Nawaitu an usalliya lillahi ta'ala arba'a raka'atil-asri fardan mutawajjihan ilal-ka'batish-sharifah</div>
+  <div class="meaning" style="border-color:#FF8C00">"I intend to offer four fard rak'at of Asr prayer for Allah, facing the Noble Ka'bah."</div>
+</div>
+
+<div class="card" style="--cc:#FF4081">
+  <div class="card-header">
+    <div class="card-title">🌇 MAGHRIB — Niyyah (Intentions)</div>
+    <div class="badge" style="background:#FF4081">Sunset Prayer</div>
+  </div>
+
+  <div class="info-body" style="color:#FF4081;font-family:'Fredoka One',cursive;font-size:15px;margin-bottom:10px">🌟 3 Rak'at Fard (Obligatory)</div>
+  <div class="arabic" style="color:#FF4081;border-color:rgba(255,64,129,.15)">نَوَيْتُ أَنْ أُصَلِّيَ لِلَّهِ تَعَالَى ثَلَاثَ رَكَعَاتِ الْمَغْرِبِ فَرْضًا مُتَوَجِّهًا إِلَى الْكَعْبَةِ الشَّرِيفَةِ</div>
+  <div class="translit">Nawaitu an usalliya lillahi ta'ala thalatha raka'atil-maghribi fardan mutawajjihan ilal-ka'batish-sharifah</div>
+  <div class="meaning" style="border-color:#FF4081">"I intend to offer three fard rak'at of Maghrib prayer for Allah, facing the Noble Ka'bah."</div>
+
+  <div class="info-body" style="color:#FF4081;font-family:'Fredoka One',cursive;font-size:15px;margin:14px 0 10px">☀️ 2 Rak'at Sunnah Mu'akkadah (after Fard)</div>
+  <div class="arabic" style="color:#FF4081;border-color:rgba(255,64,129,.15)">نَوَيْتُ أَنْ أُصَلِّيَ لِلَّهِ تَعَالَى رَكْعَتَيِ الْمَغْرِبِ سُنَّةَ رَسُولِهِ مُتَوَجِّهًا إِلَى الْكَعْبَةِ الشَّرِيفَةِ</div>
+  <div class="translit">Nawaitu an usalliya lillahi ta'ala rak'atayi-l-maghribi sunnata rasulih mutawajjihan ilal-ka'batish-sharifah</div>
+  <div class="meaning" style="border-color:#FF4081">"I intend to offer two rak'at Sunnah of Maghrib prayer for Allah, facing the Noble Ka'bah."</div>
+
+  <div class="info-body" style="color:#FF4081;font-family:'Fredoka One',cursive;font-size:15px;margin:14px 0 10px">💛 2 Rak'at Nafl (after Sunnah)</div>
+  <div class="arabic" style="color:#FF4081;border-color:rgba(255,64,129,.15)">نَوَيْتُ أَنْ أُصَلِّيَ لِلَّهِ تَعَالَى رَكْعَتَيْنِ نَفْلًا مُتَوَجِّهًا إِلَى الْكَعْبَةِ الشَّرِيفَةِ</div>
+  <div class="translit">Nawaitu an usalliya lillahi ta'ala rak'ataini naflan mutawajjihan ilal-ka'batish-sharifah</div>
+  <div class="meaning" style="border-color:#FF4081">"I intend to offer two nafl rak'at for Allah, facing the Noble Ka'bah."</div>
+</div>
+
+<div class="card" style="--cc:#7C4DFF">
+  <div class="card-header">
+    <div class="card-title">🌙 ISHA — Niyyah (Intentions)</div>
+    <div class="badge" style="background:#7C4DFF">Night Prayer</div>
+  </div>
+
+  <div class="info-body" style="color:#7C4DFF;font-family:'Fredoka One',cursive;font-size:15px;margin-bottom:10px">☀️ 4 Rak'at Sunnah Mu'akkadah (before Fard)</div>
+  <div class="arabic" style="color:#7C4DFF;border-color:rgba(124,77,255,.15)">نَوَيْتُ أَنْ أُصَلِّيَ لِلَّهِ تَعَالَى أَرْبَعَ رَكَعَاتِ الْعِشَاءِ سُنَّةَ رَسُولِهِ مُتَوَجِّهًا إِلَى الْكَعْبَةِ الشَّرِيفَةِ</div>
+  <div class="translit">Nawaitu an usalliya lillahi ta'ala arba'a raka'atil-isha-i sunnata rasulih mutawajjihan ilal-ka'batish-sharifah</div>
+  <div class="meaning" style="border-color:#7C4DFF">"I intend to offer four rak'at Sunnah of Isha prayer for Allah, facing the Noble Ka'bah."</div>
+
+  <div class="info-body" style="color:#7C4DFF;font-family:'Fredoka One',cursive;font-size:15px;margin:14px 0 10px">🌟 4 Rak'at Fard (Obligatory)</div>
+  <div class="arabic" style="color:#7C4DFF;border-color:rgba(124,77,255,.15)">نَوَيْتُ أَنْ أُصَلِّيَ لِلَّهِ تَعَالَى أَرْبَعَ رَكَعَاتِ الْعِشَاءِ فَرْضًا مُتَوَجِّهًا إِلَى الْكَعْبَةِ الشَّرِيفَةِ</div>
+  <div class="translit">Nawaitu an usalliya lillahi ta'ala arba'a raka'atil-isha-i fardan mutawajjihan ilal-ka'batish-sharifah</div>
+  <div class="meaning" style="border-color:#7C4DFF">"I intend to offer four fard rak'at of Isha prayer for Allah, facing the Noble Ka'bah."</div>
+
+  <div class="info-body" style="color:#7C4DFF;font-family:'Fredoka One',cursive;font-size:15px;margin:14px 0 10px">🌙 2 Rak'at Sunnah Mu'akkadah (after Fard)</div>
+  <div class="arabic" style="color:#7C4DFF;border-color:rgba(124,77,255,.15)">نَوَيْتُ أَنْ أُصَلِّيَ لِلَّهِ تَعَالَى رَكْعَتَيِ الْعِشَاءِ سُنَّةَ رَسُولِهِ مُتَوَجِّهًا إِلَى الْكَعْبَةِ الشَّرِيفَةِ</div>
+  <div class="translit">Nawaitu an usalliya lillahi ta'ala rak'atayi-l-isha-i sunnata rasulih mutawajjihan ilal-ka'batish-sharifah</div>
+  <div class="meaning" style="border-color:#7C4DFF">"I intend to offer two rak'at Sunnah of Isha prayer for Allah, facing the Noble Ka'bah."</div>
+
+  <div class="info-body" style="color:#7C4DFF;font-family:'Fredoka One',cursive;font-size:15px;margin:14px 0 10px">💛 2 Rak'at Nafl (after Sunnah)</div>
+  <div class="arabic" style="color:#7C4DFF;border-color:rgba(124,77,255,.15)">نَوَيْتُ أَنْ أُصَلِّيَ لِلَّهِ تَعَالَى رَكْعَتَيْنِ نَفْلًا مُتَوَجِّهًا إِلَى الْكَعْبَةِ الشَّرِيفَةِ</div>
+  <div class="translit">Nawaitu an usalliya lillahi ta'ala rak'ataini naflan mutawajjihan ilal-ka'batish-sharifah</div>
+  <div class="meaning" style="border-color:#7C4DFF">"I intend to offer two nafl rak'at for Allah, facing the Noble Ka'bah."</div>
+
+  <div class="info-body" style="color:#7C4DFF;font-family:'Fredoka One',cursive;font-size:15px;margin:14px 0 10px">⭐ 3 Rak'at Witr (Wajib)</div>
+  <div class="arabic" style="color:#7C4DFF;border-color:rgba(124,77,255,.15)">نَوَيْتُ أَنْ أُصَلِّيَ لِلَّهِ تَعَالَى ثَلَاثَ رَكَعَاتِ الْوِتْرِ وَاجِبًا مُتَوَجِّهًا إِلَى الْكَعْبَةِ الشَّرِيفَةِ</div>
+  <div class="translit">Nawaitu an usalliya lillahi ta'ala thalatha raka'atil-witri wajiban mutawajjihan ilal-ka'batish-sharifah</div>
+  <div class="meaning" style="border-color:#7C4DFF">"I intend to offer three wajib rak'at of Witr for Allah, facing the Noble Ka'bah."</div>
+</div>
+
+<div class="card" style="--cc:#00BFA5">
+  <div class="card-header">
+    <div class="card-title">⭐ TARAWIH — Niyyah (Ramadan Special)</div>
+    <div class="badge" style="background:#00BFA5">Ramadan Only</div>
+  </div>
+  <div class="info-body" style="color:#00BFA5;font-family:'Fredoka One',cursive;font-size:15px;margin-bottom:10px">🌙 2 Rak'at Tarawih (said for each set of 2)</div>
+  <div class="arabic" style="color:#00BFA5;border-color:rgba(0,191,165,.15)">نَوَيْتُ أَنْ أُصَلِّيَ لِلَّهِ تَعَالَى رَكْعَتَيِ التَّرَاوِيحِ سُنَّةَ رَسُولِهِ مُتَوَجِّهًا إِلَى الْكَعْبَةِ الشَّرِيفَةِ</div>
+  <div class="translit">Nawaitu an usalliya lillahi ta'ala rak'atayi-t-taraweehi sunnata rasulih mutawajjihan ilal-ka'batish-sharifah</div>
+  <div class="meaning" style="border-color:#00BFA5">"I intend to offer two rak'at of Tarawih Sunnah for Allah, facing the Noble Ka'bah."</div>
+</div>
+
+<!-- restart main namaz steps card -->
+<div class="card" style="--cc:#FFD700">
+  <div class="card-header">
+    <div class="card-title">🕌 Namaz Steps — Continued</div>
+    <div class="badge">From Takbeer</div>
+  </div>
+  <div class="info-box"><div class="info-body">After saying your Niyyah, continue with the steps below for every prayer. The steps are the same for all prayers — only the number of rak'at changes!</div></div>
+
+  <!-- STEP 2 -->
+  <div class="step-row"><div class="step-num">2</div>
+  <div style="flex:1">
+    <div class="step-label">Takbeer Tahrimah — Start the Prayer</div>
+    <div class="info-body" style="margin-bottom:8px">Raise both hands to your earlobes (for men) or shoulders (for women). Face your palms towards the Qibla and say:</div>
+    <div class="arabic">اَللَّهُ أَكْبَرُ</div>
+    <div class="translit">Allahu Akbar</div>
+    <div class="meaning">"Allah is the Greatest." — Now place right hand over left hand on your chest/navel.</div>
+  </div></div>
+
+  <!-- STEP 3 — Thana -->
+  <div class="step-row"><div class="step-num">3</div>
+  <div style="flex:1">
+    <div class="step-label">Thana — Opening Supplication (1st Rak'at only)</div>
+    <div class="arabic">سُبْحَانَكَ اللَّهُمَّ وَبِحَمْدِكَ وَتَبَارَكَ اسْمُكَ وَتَعَالَى جَدُّكَ وَلَا إِلَهَ غَيْرُكَ</div>
+    <div class="translit">Subhanakallahumma wa bihamdika wa tabarakasmuka wa ta'ala jadduka wa la ilaha ghayruk</div>
+    <div class="meaning">"Glory be to You, O Allah, and praise be to You. Blessed is Your name and exalted is Your majesty. There is no god but You."</div>
+  </div></div>
+
+  <!-- STEP 4 — Ta'awwudh + Bismillah -->
+  <div class="step-row"><div class="step-num">4</div>
+  <div style="flex:1">
+    <div class="step-label">Ta'awwudh + Bismillah (1st Rak'at only)</div>
+    <div class="arabic">أَعُوذُ بِاللَّهِ مِنَ الشَّيْطَانِ الرَّجِيمِ</div>
+    <div class="translit">A'udhu billahi minash-shaytanir-rajeem</div>
+    <div class="meaning">"I seek refuge in Allah from the accursed Satan."</div>
+    <div class="arabic" style="margin-top:8px">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>
+    <div class="translit">Bismillahir-rahmanir-raheem</div>
+    <div class="meaning">"In the name of Allah, the Most Gracious, the Most Merciful." — Say this before every Surah in every rak'at.</div>
+  </div></div>
+
+  <!-- STEP 5 — Surah Fatiha -->
+  <div class="step-row"><div class="step-num">5</div>
+  <div style="flex:1">
+    <div class="step-label">Surah Al-Fatiha — Recited in EVERY Rak'at</div>
+    <div class="arabic">اَلْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ ۝ الرَّحْمَٰنِ الرَّحِيمِ ۝ مَالِكِ يَوْمِ الدِّينِ ۝ إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ ۝ اهْدِنَا الصِّرَاطَ الْمُسْتَقِيمَ ۝ صِرَاطَ الَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ الْمَغْضُوبِ عَلَيْهِمْ وَلَا الضَّالِّينَ</div>
+    <div class="translit">Alhamdu lillahi rabbil 'aalameen. Ar-rahmanir-raheem. Maliki yawmid-deen. Iyyaka na'budu wa iyyaka nasta'een. Ihdinas-siratal-mustaqeem. Siratal-ladhina an'amta 'alayhim, ghayril-maghdubi 'alayhim wa lad-daaleen.</div>
+    <div class="meaning">🌟 "All praise is for Allah, Lord of all worlds. The Most Gracious, the Most Merciful. Master of the Day of Judgment. You alone we worship; You alone we ask for help. Guide us to the straight path — the path of those You have blessed, not of those who earned anger, nor of those who went astray." — Then say Ameen quietly.</div>
+  </div></div>
+
+  <!-- STEP 6 — Extra Surah -->
+  <div class="step-row"><div class="step-num">6</div>
+  <div style="flex:1">
+    <div class="step-label">Extra Surah — In first 2 Rak'at only</div>
+    <div class="info-body" style="margin-bottom:8px">After Fatiha, recite any Surah. The most common short one for beginners:</div>
+    <div class="info-body" style="font-weight:800;color:#FFD700;margin-bottom:6px">Surah Al-Ikhlas (Quran 112):</div>
+    <div class="arabic">قُلْ هُوَ اللَّهُ أَحَدٌ ۝ اَللَّهُ الصَّمَدُ ۝ لَمْ يَلِدْ وَلَمْ يُولَدْ ۝ وَلَمْ يَكُن لَّهُ كُفُوًا أَحَدٌ</div>
+    <div class="translit">Qul Huwallahu ahad. Allahus-Samad. Lam yalid wa lam yulad. Wa lam yakun lahu kufuwan ahad.</div>
+    <div class="meaning">"Say: He is Allah, the One. Allah is Eternal and Absolute. He does not beget, nor was He begotten. And there is none comparable to Him."</div>
+  </div></div>
+
+  <!-- STEP 7 — Ruku -->
+  <div class="step-row"><div class="step-num">7</div>
+  <div style="flex:1">
+    <div class="step-label">Ruku — Bowing Position</div>
+    <div class="info-body" style="margin-bottom:8px">Say Allahu Akbar while bending down. Place hands on knees with fingers spread. Keep back flat and parallel to the ground. Say 3 times:</div>
+    <div class="arabic">سُبْحَانَ رَبِّيَ الْعَظِيمِ</div>
+    <div class="translit">Subhana Rabbiyal Adheem (3 times)</div>
+    <div class="meaning">"Glory be to my Lord, the Most Great."</div>
+  </div></div>
+
+  <!-- STEP 8 — Qiyam after Ruku -->
+  <div class="step-row"><div class="step-num">8</div>
+  <div style="flex:1">
+    <div class="step-label">Standing After Ruku (Qawmah)</div>
+    <div class="info-body" style="margin-bottom:8px">Rise back up straight while saying:</div>
+    <div class="arabic">سَمِعَ اللَّهُ لِمَنْ حَمِدَهُ</div>
+    <div class="translit">Sami'allahu liman hamidah</div>
+    <div class="meaning">"Allah listens to the one who praises Him."</div>
+    <div class="arabic" style="margin-top:8px">رَبَّنَا لَكَ الْحَمْدُ</div>
+    <div class="translit">Rabbana lakal hamd</div>
+    <div class="meaning">"Our Lord, praise be to You." — Say this when fully standing.</div>
+  </div></div>
+
+  <!-- STEP 9 — Sujood 1 -->
+  <div class="step-row"><div class="step-num">9</div>
+  <div style="flex:1">
+    <div class="step-label">Sujood — First Prostration</div>
+    <div class="info-body" style="margin-bottom:8px">Say Allahu Akbar while going down. Place 7 body parts on the ground: forehead + nose, both palms, both knees, both feet. Say 3 times:</div>
+    <div class="arabic">سُبْحَانَ رَبِّيَ الْأَعْلَى</div>
+    <div class="translit">Subhana Rabbiyal A'la (3 times)</div>
+    <div class="meaning">"Glory be to my Lord, the Most High."</div>
+  </div></div>
+
+  <!-- STEP 10 — Jalsah -->
+  <div class="step-row"><div class="step-num">10</div>
+  <div style="flex:1">
+    <div class="step-label">Jalsah — Sitting Between Two Sujood</div>
+    <div class="info-body" style="margin-bottom:8px">Rise from sujood saying Allahu Akbar. Sit on your left foot briefly and say:</div>
+    <div class="arabic">اللَّهُمَّ اغْفِرْ لِي وَارْحَمْنِي وَاجْبُرْنِي وَارْفَعْنِي وَارْزُقْنِي وَاهْدِنِي</div>
+    <div class="translit">Allahummaghfir li warhamni wajburni warfa'ni warzuqni wahdini</div>
+    <div class="meaning">"O Allah, forgive me, have mercy on me, strengthen me, raise me, provide for me, and guide me."</div>
+    <div class="info-body" style="margin-top:6px">Then say Allahu Akbar and do the second Sujood exactly like the first.</div>
+  </div></div>
+
+  <!-- STEP 11 — Second Rak'at -->
+  <div class="step-row"><div class="step-num">11</div>
+  <div style="flex:1">
+    <div class="step-label">Second Rak'at</div>
+    <div class="info-body">Rise from second Sujood saying Allahu Akbar. Stand up. Do NOT say Thana or Ta'awwudh again. Begin directly with Bismillah → Surah Al-Fatiha → Extra Surah → Ruku → Qawmah → Sujood × 2. This completes the 2nd Rak'at.</div>
+  </div></div>
+
+  <!-- STEP 12 — Qa'dah / Tashahhud -->
+  <div class="step-row"><div class="step-num">12</div>
+  <div style="flex:1">
+    <div class="step-label">Qa'dah — Tashahhud (After 2nd Rak'at)</div>
+    <div class="info-body" style="margin-bottom:8px">Sit after the second Sujood of the 2nd rak'at. Put hands on thighs. Raise index finger when saying "Illallah" in Tashahhud:</div>
+    <div class="arabic">اَلتَّحِيَّاتُ لِلَّهِ وَالصَّلَوَاتُ وَالطَّيِّبَاتُ ۝ اَلسَّلَامُ عَلَيْكَ أَيُّهَا النَّبِيُّ وَرَحْمَةُ اللَّهِ وَبَرَكَاتُهُ ۝ اَلسَّلَامُ عَلَيْنَا وَعَلَى عِبَادِ اللَّهِ الصَّالِحِينَ ۝ أَشْهَدُ أَنْ لَا إِلَهَ إِلَّا اللَّهُ وَأَشْهَدُ أَنَّ مُحَمَّدًا عَبْدُهُ وَرَسُولُهُ</div>
+    <div class="translit">At-tahiyyatu lillahi was-salawatu wat-tayyibat. As-salamu 'alayka ayyuhan-nabiyyu wa rahmatullahi wa barakatuh. As-salamu 'alayna wa 'ala 'ibadillahis-salihin. Ash-hadu alla ilaha illallahu wa ash-hadu anna Muhammadan 'abduhu wa rasuluh.</div>
+    <div class="meaning">🌟 "All greetings, prayers and good things are for Allah. Peace be upon you, O Prophet, and Allah's mercy and blessings. Peace be upon us and upon all of Allah's righteous servants. I bear witness that none has the right to be worshipped except Allah, and I bear witness that Muhammad is His slave and messenger."</div>
+  </div></div>
+
+  <!-- STEP 13 — Durood Ibrahim -->
+  <div class="step-row"><div class="step-num">13</div>
+  <div style="flex:1">
+    <div class="step-label">Durood Ibrahim — After Tashahhud (Last Sitting)</div>
+    <div class="arabic">اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ كَمَا صَلَّيْتَ عَلَى إِبْرَاهِيمَ وَعَلَى آلِ إِبْرَاهِيمَ إِنَّكَ حَمِيدٌ مَجِيدٌ ۝ اللَّهُمَّ بَارِكْ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ كَمَا بَارَكْتَ عَلَى إِبْرَاهِيمَ وَعَلَى آلِ إِبْرَاهِيمَ إِنَّكَ حَمِيدٌ مَجِيدٌ</div>
+    <div class="translit">Allahumma salli 'ala Muhammadin wa 'ala aali Muhammad, kama sallayta 'ala Ibrahima wa 'ala aali Ibrahim, innaka Hameedun Majeed. Allahumma barik 'ala Muhammadin wa 'ala aali Muhammad, kama barakta 'ala Ibrahima wa 'ala aali Ibrahim, innaka Hameedun Majeed.</div>
+    <div class="meaning">🌟 "O Allah, send blessings upon Muhammad and upon the family of Muhammad, as You sent blessings upon Ibrahim and upon the family of Ibrahim. Verily You are Praiseworthy, Glorious. O Allah, bless Muhammad and the family of Muhammad, as You blessed Ibrahim and the family of Ibrahim. Verily You are Praiseworthy, Glorious." (Bukhari 3370, Muslim 406)</div>
+  </div></div>
+
+  <!-- STEP 14 — Dua Masura -->
+  <div class="step-row"><div class="step-num">14</div>
+  <div style="flex:1">
+    <div class="step-label">Dua Masura — Supplication Before Salam (Last Sitting)</div>
+    <div class="arabic">اللَّهُمَّ إِنِّي ظَلَمْتُ نَفْسِي ظُلْمًا كَثِيرًا وَلَا يَغْفِرُ الذُّنُوبَ إِلَّا أَنْتَ فَاغْفِرْ لِي مَغْفِرَةً مِنْ عِنْدِكَ وَارْحَمْنِي إِنَّكَ أَنْتَ الْغَفُورُ الرَّحِيمُ</div>
+    <div class="translit">Allahumma inni zalamtu nafsi zulman katheeran wa la yaghfirudh-dhunuba illa anta, faghfir li maghfiratan min 'indika warhamni, innaka antal-ghafurur-raheem.</div>
+    <div class="meaning">"O Allah, I have greatly wronged myself and none forgives sins except You, so grant me forgiveness from You and have mercy on me. You are the Forgiving, the Merciful." (Bukhari 834, Muslim 2705)</div>
+  </div></div>
+
+  <!-- STEP 15 — Salam -->
+  <div class="step-row"><div class="step-num">15</div>
+  <div style="flex:1">
+    <div class="step-label">Salam — Ending the Prayer</div>
+    <div class="info-body" style="margin-bottom:8px">Turn head to the RIGHT shoulder and say:</div>
+    <div class="arabic">اَلسَّلَامُ عَلَيْكُمْ وَرَحْمَةُ اللَّهِ</div>
+    <div class="translit">Assalamu 'alaykum wa rahmatullah</div>
+    <div class="meaning">"Peace be upon you and the mercy of Allah."</div>
+    <div class="info-body" style="margin:8px 0;">Then turn to the LEFT shoulder and say the same. Your prayer is now complete! 🌟</div>
+  </div></div>
+</div>
+
+<!-- PRAYER RAKAAT GUIDE -->
+<div class="card" style="--cc:#7C4DFF">
+  <div class="card-header">
+    <div class="card-title">📋 Rak'at Count Guide</div>
+    <div class="badge" style="background:#7C4DFF">Quick Reference</div>
+  </div>
+  <div class="info-box"><div class="info-body">
+    🌅 <strong style="color:#FFD700">Fajr</strong> — 2 Sunnah + 2 Fard = 4 total<br><br>
+    ☀️ <strong style="color:#FFD700">Dhuhr</strong> — 4 Sunnah + 4 Fard + 2 Sunnah + 2 Nafl = 12 total<br><br>
+    🌤️ <strong style="color:#FFD700">Asr</strong> — 4 Sunnah (Ghayr Mu'akkadah) + 4 Fard = 8 total<br><br>
+    🌇 <strong style="color:#FFD700">Maghrib</strong> — 3 Fard + 2 Sunnah + 2 Nafl = 7 total<br><br>
+    🌙 <strong style="color:#FFD700">Isha</strong> — 4 Sunnah + 4 Fard + 2 Sunnah + 2 Nafl + 3 Witr = 15 total<br><br>
+    ⭐ <strong style="color:#FFD700">Tarawih (Ramadan only)</strong> — 20 Rak'at after Isha, prayed in sets of 2
+  </div></div>
+  <div class="info-box"><div class="info-title" style="color:#7C4DFF">📌 Important Rule</div><div class="info-body">In 3-Rak'at (Maghrib) and 4-Rak'at prayers: After 2nd Rak'at, sit for Tashahhud only (not Durood Ibrahim). Then stand for remaining rak'at(s). Read only Surah Fatiha in the 3rd and 4th rak'at (no extra Surah). Final sitting: read full Tashahhud + Durood Ibrahim + Dua Masura, then Salam.</div></div>
+</div>
+
+<!-- WITR -->
+<div class="card" style="--cc:#FF4081">
+  <div class="card-header">
+    <div class="card-title">🌙 Witr — 3 Rak'at Special Prayer</div>
+    <div class="badge" style="background:#FF4081">After Isha</div>
+  </div>
+  <div class="info-body" style="margin-bottom:12px">Witr is prayed after Isha. It has 3 rak'at. In the 3rd rak'at, after reciting Surah Fatiha + another Surah, say Allahu Akbar and before going to Ruku, recite <strong style="color:#FF4081">Dua-e-Qunoot</strong>:</div>
+  <div class="arabic" style="color:#FF4081;border-color:rgba(255,64,129,.15)">اَللَّهُمَّ إِنَّا نَسْتَعِينُكَ وَنَسْتَغْفِرُكَ وَنُؤْمِنُ بِكَ وَنَتَوَكَّلُ عَلَيْكَ وَنُثْنِي عَلَيْكَ الْخَيْرَ وَنَشْكُرُكَ وَلَا نَكْفُرُكَ وَنَخْلَعُ وَنَتْرُكُ مَنْ يَفْجُرُكَ ۝ اَللَّهُمَّ إِيَّاكَ نَعْبُدُ وَلَكَ نُصَلِّي وَنَسْجُدُ وَإِلَيْكَ نَسْعَى وَنَحْفِدُ وَنَرْجُو رَحْمَتَكَ وَنَخْشَى عَذَابَكَ إِنَّ عَذَابَكَ بِالْكُفَّارِ مُلْحِقٌ</div>
+  <div class="translit">Allahumma inna nasta'eenuka wa nastaghfiruka wa nu'minu bika wa natawakkalu 'alayka wa nuthnee 'alaykal-khayra wa nashkuruka wa la nakfuruka wa nakhla'u wa natruku man yafjuruk. Allahumma iyyaka na'budu wa laka nusalli wa nasjudu wa ilayka nas'a wa nahfidu wa narju rahmataka wa nakhsha 'adhabaka inna 'adhabaka bil-kuffari mulhiq.</div>
+  <div class="meaning" style="border-color:#FF4081">🌟 "O Allah, we seek Your help and ask Your forgiveness, and we believe in You and rely on You and praise You in the best way, and we thank You and are not ungrateful to You, and we forsake the one who disobeys You. O Allah, You alone we worship and for You we pray and prostrate, and towards You we strive and we hope for Your mercy and fear Your punishment. Verily, Your punishment will reach the disbelievers."</div>
+</div>
+
+<div class="footer-cta"><div class="footer-name">Maria Kanwal</div><div class="footer-mail"><a href="mailto:medrankseo@gmail.com">medrankseo@gmail.com</a></div></div>
+</div></div>
+
+<!-- ══════════════════════════════════════════════════════ -->
+<!--               TAB 1: SEHRI & IFTARI                  -->
+<!-- ══════════════════════════════════════════════════════ -->
+<div id="tab-1" class="panel bg-dua">
+<div class="content">
+<div class="section-hero">
+  <span class="section-emoji" style="animation-delay:.3s">🤲</span>
+  <div class="section-title">Sehri & Iftari <span>Duas</span></div>
+  <div class="section-desc">Authentic duas for fasting — all verified from Hadith sources 🔊</div>
+</div>
+
+<div class="card" style="--cc:#448AFF">
+  <div class="card-header"><div class="card-title">🌅 Niyyah of Sehri — Intention to Fast</div><div class="badge" style="background:#448AFF">Before Fasting</div></div>
+  <div class="arabic" style="--cc:#448AFF;color:#448AFF">وَبِصَوْمِ غَدٍ نَّوَيْتُ مِنْ شَهْرِ رَمَضَانَ</div>
+  <div class="translit">Wa bisawmi ghadin nawaitu min shahri Ramadan</div>
+  <div class="meaning" style="border-color:#448AFF">🌟 "I intend to fast tomorrow in the month of Ramadan." — Make this intention before Fajr time ends (before suhoor ends).</div>
+  <div class="info-box"><div class="info-title" style="color:#448AFF">📌 Important Note</div><div class="info-body">The spoken niyyah is a beautiful sunnah. The true niyyah is the intention in your heart. If you wake up for sehri and eat with the intention of fasting, that is sufficient. But saying the dua brings extra blessings!</div></div>
+  <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">
+  </div>
+</div>
+
+<div class="card" style="--cc:#FFD700">
+  <div class="card-header"><div class="card-title">🌇 Dua of Iftari — Breaking the Fast</div><div class="badge">At Maghrib</div></div>
+  <div class="info-box"><div class="info-title" style="color:#FFD700">🌴 Iftari Dua — From Prophet ﷺ</div><div class="info-body">Say this dua when breaking your fast at Maghrib time. Start with a date or water and say:</div></div>
+  <div class="arabic">اَللّٰہُمَّ إِنِّي لَكَ صُمْتُ وَبِكَ آمَنْتُ وَعَلَيْكَ تَوَكَّلْتُ وَعَلَى رِزْقِكَ أَفْطَرْتُ</div>
+  <div class="translit">Allahumma inni laka sumtu wa bika aamantu wa 'alayka tawakkaltu wa 'ala rizqika aftartu</div>
+  <div class="meaning" style="border-color:#FFD700">🌟 "O Allah, I fasted for You, I believed in You, I relied upon You, and I break my fast with Your provision."</div>
+  <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">
+  </div>
+</div>
+
+<div class="card" style="--cc:#00BFA5">
+  <div class="card-header"><div class="card-title">🌙 Dua at the Start of Ramadan</div><div class="badge" style="background:#00BFA5">First Night</div></div>
+  <div class="arabic" style="--cc:#00BFA5;color:#00BFA5">اللَّهُمَّ أَهِلَّهُ عَلَيْنَا بِالْأَمْنِ وَالْإِيمَانِ وَالسَّلَامَةِ وَالْإِسْلَامِ وَالتَّوْفِيقِ لِمَا تُحِبُّ وَتَرْضَى رَبُّنَا وَرَبُّكَ اللَّهُ</div>
+  <div class="translit">Allahumma ahillahu 'alayna bil-amni wal-imani was-salamati wal-islami wat-tawfiqi lima tuhibbu wa tarda, rabbuna wa rabbuka-llah</div>
+  <div class="meaning" style="border-color:#00BFA5">🌟 "O Allah, let this crescent appear over us with safety and faith, with peace and Islam, and with the ability to do what You love and are pleased with. Our Lord and your Lord is Allah." (Sunan al-Tirmidhi 3451)</div>
+</div>
+
+<div class="card" style="--cc:#7C4DFF">
+  <div class="card-header"><div class="card-title">🤲 Dua After Eating (Sehri / Iftari)</div><div class="badge" style="background:#7C4DFF">After Meal</div></div>
+  <div class="arabic" style="--cc:#7C4DFF;color:#7C4DFF">اَلْحَمْدُ لِلَّهِ الَّذِي أَطْعَمَنَا وَسَقَانَا وَجَعَلَنَا مُسْلِمِينَ</div>
+  <div class="translit">Alhamdu lillahil-ladhi at'amana wa saqana wa ja'alana muslimeen</div>
+  <div class="meaning" style="border-color:#7C4DFF">🌟 "All praise is for Allah who fed us and gave us drink and made us Muslims." (Abu Dawud 3850)</div>
+</div>
+
+<div class="card" style="--cc:#FF4081">
+  <div class="card-header"><div class="card-title">🌙 Dua Before Sleeping (Say Every Night)</div><div class="badge" style="background:#FF4081">Night</div></div>
+  <div class="arabic" style="--cc:#FF4081;color:#FF4081">اَللّٰہُمَّ بِاسْمِکَ اَمُوْتُ وَاَحْیٰی</div>
+  <div class="translit">Allahumma bismika amutu wa ahya</div>
+  <div class="meaning" style="border-color:#FF4081">🌟 "O Allah, with Your name I die and I live." (Sahih Bukhari 6324)</div>
+</div>
+
+<div class="footer-cta"><div class="footer-name">Maria Kanwal</div><div class="footer-mail"><a href="mailto:medrankseo@gmail.com">medrankseo@gmail.com</a></div></div>
+</div></div>
+
+<!-- ══════════════════════════════════════════════════════ -->
+<!--               TAB 2: 30 DAYS DUAS                    -->
+<!-- ══════════════════════════════════════════════════════ -->
+<div id="tab-2" class="panel bg-30d">
+<div class="content">
+<div class="section-hero">
+  <span class="section-emoji">📿</span>
+  <div class="section-title">30 Days <span>Duas</span></div>
+  <div class="section-desc">One authentic dua every day of Ramadan — from Quran & Hadith 🌙</div>
+</div>
+<div id="duas30-content"></div>
+<div class="footer-cta"><div class="footer-name">Maria Kanwal</div><div class="footer-mail"><a href="mailto:medrankseo@gmail.com">medrankseo@gmail.com</a></div></div>
+</div></div>
+
+<!-- ══════════════════════════════════════════════════════ -->
+<!--               TAB 3: 30 DAYS AYAHS                   -->
+<!-- ══════════════════════════════════════════════════════ -->
+<div id="tab-3" class="panel bg-ay">
+<div class="content">
+<div class="section-hero">
+  <span class="section-emoji">📖</span>
+  <div class="section-title">30 Days <span>Ayahs</span></div>
+  <div class="section-desc">One Quranic verse every day of Ramadan — with voice & translation ✨</div>
+</div>
+<div id="ayahs30-content"></div>
+<div class="footer-cta"><div class="footer-name">Maria Kanwal</div><div class="footer-mail"><a href="mailto:medrankseo@gmail.com">medrankseo@gmail.com</a></div></div>
+</div></div>
+
+<!-- ══════════════════════════════════════════════════════ -->
+<!--            TAB 4: 30 DAYS ACTIVITIES                 -->
+<!-- ══════════════════════════════════════════════════════ -->
+<div id="tab-4" class="panel bg-act">
+<div class="content">
+<div class="section-hero">
+  <span class="section-emoji">🌟</span>
+  <div class="section-title">30 Days <span>Activities</span></div>
+  <div class="section-desc">Fun Islamic activities for kids every day of Ramadan 🎉</div>
+</div>
+<div id="activities30-content"></div>
+<div class="footer-cta"><div class="footer-name">Maria Kanwal</div><div class="footer-mail"><a href="mailto:medrankseo@gmail.com">medrankseo@gmail.com</a></div></div>
+</div></div>
+
+<script>
+
+// ─── STARS ────────────────────────────────────────────────
+function generateStars(){
+  const c=document.getElementById('starsCanvas');
+  for(let i=0;i<120;i++){
+    const s=document.createElement('div'); s.className='star-dot';
+    const sz=Math.random()*2.5+0.5;
+    s.style.cssText=`left:${Math.random()*100}%;top:${Math.random()*100}%;width:${sz}px;height:${sz}px;--d:${Math.random()*4+2}s;--delay:${Math.random()*5}s;opacity:${Math.random()*.5+.1};`;
+    c.appendChild(s);
+  }
+}
+
+// ─── TABS ─────────────────────────────────────────────────
+function showTab(idx,btn){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+idx).classList.add('active');
+  btn.classList.add('active');
+}
+
+// ─── 30 DUAS DATA ─────────────────────────────────────────
+const duas30=[
+  {day:1,title:"Dua to Begin Ramadan with Blessings",ar:"اللَّهُمَّ أَهِلَّهُ عَلَيْنَا بِالْأَمْنِ وَالْإِيمَانِ وَالسَّلَامَةِ وَالْإِسْلَامِ",tr:"Allahumma ahillahu alayna bil-amni wal-imani was-salamati wal-islam",en:"O Allah, let this crescent appear over us with safety and faith, with peace and Islam.",ref:"Tirmidhi 3451",color:"#FFD700",emoji:"🌙"},
+  {day:2,title:"Dua for Forgiveness — Laylatul Qadr",ar:"اللَّهُمَّ إِنَّكَ عَفُوٌّ تُحِبُّ الْعَفْوَ فَاعْفُ عَنِّي",tr:"Allahumma innaka afuwwun tuhibbul-afwa fa'fu anni",en:"O Allah, You are Forgiving and You love forgiveness, so forgive me.",ref:"Tirmidhi 3513 — Ibn Majah 3850",color:"#7C4DFF",emoji:"💜"},
+  {day:3,title:"Dua for Parents",ar:"رَبِّ اغْفِرْ لِي وَلِوَالِدَيَّ وَلِمَنْ دَخَلَ بَيْتِيَ مُؤْمِنًا",tr:"Rabbighfir li wa liwaalidayya wa liman dakhala baytiya mu'minan",en:"My Lord, forgive me, my parents, and whoever enters my home as a believer.",ref:"Quran 71:28",color:"#FF4081",emoji:"🤲"},
+  {day:4,title:"Dua for Knowledge",ar:"رَّبِّ زِدْنِي عِلْمًا",tr:"Rabbi zidni ilma",en:"My Lord, increase me in knowledge.",ref:"Quran 20:114",color:"#448AFF",emoji:"📚"},
+  {day:5,title:"Dua for Good in Both Worlds",ar:"رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ",tr:"Rabbana atina fid-dunya hasanatan wa fil-akhirati hasanatan wa qina adhaban-nar",en:"Our Lord, give us good in this world and good in the Hereafter, and protect us from the punishment of the Fire.",ref:"Quran 2:201",color:"#00E676",emoji:"🌈"},
+  {day:6,title:"Dua for Guidance and Piety",ar:"اللَّهُمَّ إِنِّي أَسْأَلُكَ الْهُدَى وَالتُّقَى وَالْعَفَافَ وَالْغِنَى",tr:"Allahumma inni asalukal-huda wat-tuqa wal-afafa wal-ghina",en:"O Allah, I ask You for guidance, piety, chastity, and self-sufficiency.",ref:"Muslim 2721",color:"#FF6D00",emoji:"🌟"},
+  {day:7,title:"Dua for Protection from Evil",ar:"أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّاتِ مِنْ شَرِّ مَا خَلَقَ",tr:"A'udhu bikalimatillahit-tammati min sharri ma khalaq",en:"I seek refuge in the perfect words of Allah from the evil of what He has created.",ref:"Muslim 2708",color:"#00BFA5",emoji:"🛡️"},
+  {day:8,title:"Dua for Patience",ar:"رَبَّنَا أَفْرِغْ عَلَيْنَا صَبْرًا وَثَبِّتْ أَقْدَامَنَا وَانصُرْنَا عَلَى الْقَوْمِ الْكَافِرِينَ",tr:"Rabbana afrigh alayna sabran wa thabbit aqdamana wansurna alal-qawmil-kafirin",en:"Our Lord, pour upon us patience, plant our feet firmly, and give us victory over the disbelieving people.",ref:"Quran 2:250",color:"#FFD700",emoji:"⭐"},
+  {day:9,title:"Dua for Gratitude and Remembrance",ar:"اللَّهُمَّ أَعِنِّي عَلَى ذِكْرِكَ وَشُكْرِكَ وَحُسْنِ عِبَادَتِكَ",tr:"Allahumma a'inni ala dhikrika wa shukrika wa husni ibadatik",en:"O Allah, help me to remember You, to thank You, and to worship You in the best manner.",ref:"Abu Dawud 1522 — Nasa'i",color:"#7C4DFF",emoji:"🙏"},
+  {day:10,title:"Dua for Expanded Chest (Ease in Worship)",ar:"رَبِّ اشْرَحْ لِي صَدْرِي وَيَسِّرْ لِي أَمْرِي",tr:"Rabbish-rah li sadri wa yassir li amri",en:"My Lord, expand my chest and ease my matter for me.",ref:"Quran 20:25-26",color:"#FF4081",emoji:"🌸"},
+  {day:11,title:"Dua for Forgiveness of Sins",ar:"اللَّهُمَّ إِنِّي ظَلَمْتُ نَفْسِي ظُلْمًا كَثِيرًا وَلَا يَغْفِرُ الذُّنُوبَ إِلَّا أَنْتَ فَاغْفِرْ لِي",tr:"Allahumma inni zalamtu nafsi zulman katheeran wa la yaghfirudh-dhunuba illa anta faghfir li",en:"O Allah, I have greatly wronged myself and none forgives sins except You, so grant me forgiveness.",ref:"Bukhari 834",color:"#448AFF",emoji:"🤍"},
+  {day:12,title:"Dua for Sustenance (Rizq)",ar:"اللَّهُمَّ ارْزُقْنِي رِزْقًا حَلَالًا طَيِّبًا",tr:"Allahummar-zuqni rizqan halalan tayyiban",en:"O Allah, provide me with lawful and pure sustenance.",ref:"Ibn Majah",color:"#00E676",emoji:"🌾"},
+  {day:13,title:"Dua to Make Quran Spring of Heart",ar:"اللَّهُمَّ اجْعَلِ الْقُرْآنَ رَبِيعَ قَلْبِي وَنُورَ صَدْرِي",tr:"Allahumma-j'alil-Qur'ana rabi'a qalbi wa nura sadri",en:"O Allah, make the Quran the spring of my heart and the light of my chest.",ref:"Ahmad 3712",color:"#FFD700",emoji:"📖"},
+  {day:14,title:"Dua for Love of Allah and His Prophet ﷺ",ar:"اللَّهُمَّ إِنِّي أَسْأَلُكَ حُبَّكَ وَحُبَّ مَنْ يُحِبُّكَ",tr:"Allahumma inni asaluka hubbaka wa hubba man yuhibbuk",en:"O Allah, I ask You for Your love and the love of those who love You.",ref:"Tirmidhi 3490",color:"#FF4081",emoji:"❤️"},
+  {day:15,title:"Dua at Halfway — Tawbah",ar:"رَبَّنَا ظَلَمْنَا أَنفُسَنَا وَإِن لَّمْ تَغْفِرْ لَنَا وَتَرْحَمْنَا لَنَكُونَنَّ مِنَ الْخَاسِرِينَ",tr:"Rabbana zalamna anfusana wa il-lam taghfir lana wa tarhamna lanakoonanna minal-khasirin",en:"Our Lord, we have wronged ourselves. If You do not forgive us and have mercy on us, we will surely be among the losers.",ref:"Quran 7:23",color:"#7C4DFF",emoji:"🌙"},
+  {day:16,title:"Dua for Good Character",ar:"اللَّهُمَّ اهْدِنِي لِأَحْسَنِ الْأَخْلَاقِ لَا يَهْدِي لِأَحْسَنِهَا إِلَّا أَنْتَ",tr:"Allahumma-hdini li-ahsanil-akhlaqi la yahdi li-ahsaniha illa anta",en:"O Allah, guide me to the best of characters, for none can guide to the best of them except You.",ref:"Muslim 771",color:"#00BFA5",emoji:"✨"},
+  {day:17,title:"Dua for Steadfast Heart",ar:"رَبَّنَا لَا تُزِغْ قُلُوبَنَا بَعْدَ إِذْ هَدَيْتَنَا وَهَبْ لَنَا مِن لَّدُنكَ رَحْمَةً",tr:"Rabbana la tuzigh qulubana ba'da idh hadaytana wa hab lana min ladunka rahmah",en:"Our Lord, do not let our hearts deviate after You have guided us. Grant us mercy from Yourself.",ref:"Quran 3:8",color:"#FFD700",emoji:"💛"},
+  {day:18,title:"Dua for Family (Righteous Offspring)",ar:"رَبِّ هَبْ لِي مِنَ الصَّالِحِينَ",tr:"Rabbi hab li minas-salihin",en:"My Lord, grant me righteous offspring.",ref:"Quran 37:100 — Dua of Prophet Ibrahim (AS)",color:"#FF6D00",emoji:"👨‍👩‍👧‍👦"},
+  {day:19,title:"Dua from Prophet Yunus (AS) in Distress",ar:"لَا إِلَهَ إِلَّا أَنتَ سُبْحَانَكَ إِنِّي كُنتُ مِنَ الظَّالِمِينَ",tr:"La ilaha illa anta subhanaka inni kuntu minaz-zalimin",en:"There is no deity except You; exalted are You. Indeed, I have been of the wrongdoers.",ref:"Quran 21:87 — Tirmidhi 3505",color:"#448AFF",emoji:"🌊"},
+  {day:20,title:"Dua Before Last 10 Nights",ar:"اللَّهُمَّ إِنَّكَ عَفُوٌّ كَرِيمٌ تُحِبُّ الْعَفْوَ فَاعْفُ عَنِّي",tr:"Allahumma innaka afuwwun kareemun tuhibbul-afwa fa'fu anni",en:"O Allah, You are Forgiving and Generous. You love to forgive, so forgive me.",ref:"Tirmidhi 3513 — Ibn Majah 3850",color:"#7C4DFF",emoji:"⭐"},
+  {day:21,title:"Laylatul Qadr — Night of Power",ar:"اللَّهُمَّ إِنَّكَ عَفُوٌّ كَرِيمٌ تُحِبُّ الْعَفْوَ فَاعْفُ عَنِّي",tr:"Allahumma innaka afuwwun kareemun tuhibbul-afwa fa'fu anni",en:"O Allah, You are Forgiving and Generous. You love to forgive, so forgive me. (Repeat many times on odd nights!)",ref:"Tirmidhi 3513",color:"#FFD700",emoji:"🌙"},
+  {day:22,title:"Dua for Victory and Strength",ar:"رَبِّ انصُرْنِي عَلَى الْقَوْمِ الْمُفْسِدِينَ",tr:"Rabbi-nsurni alal-qawmil-mufsideen",en:"My Lord, help me against the people who cause corruption.",ref:"Quran 29:30 — Dua of Prophet Lut (AS)",color:"#00E676",emoji:"💪"},
+  {day:23,title:"Dua for Tawakkul (Reliance on Allah)",ar:"حَسْبُنَا اللَّهُ وَنِعْمَ الْوَكِيلُ",tr:"Hasbunallahu wa ni'mal-wakeel",en:"Allah is sufficient for us and He is the best disposer of affairs.",ref:"Quran 3:173 — Bukhari 4563",color:"#FF4081",emoji:"🌟"},
+  {day:24,title:"Dua for the Ummah",ar:"رَبَّنَا اغْفِرْ لَنَا وَلِإِخْوَانِنَا الَّذِينَ سَبَقُونَا بِالْإِيمَانِ",tr:"Rabbanaghfir lana wa li-ikhwaninal-ladhina sabaquna bil-iman",en:"Our Lord, forgive us and our brothers who preceded us in faith.",ref:"Quran 59:10",color:"#448AFF",emoji:"🌍"},
+  {day:25,title:"Dua for Protection from Hellfire",ar:"رَبَّنَا اصْرِفْ عَنَّا عَذَابَ جَهَنَّمَ إِنَّ عَذَابَهَا كَانَ غَرَامًا",tr:"Rabbanas-rif anna adhaba jahannam inna adhabaha kana gharama",en:"Our Lord, avert from us the punishment of Hellfire. Indeed, its punishment is a persisting affliction.",ref:"Quran 25:65",color:"#FF6D00",emoji:"🛡️"},
+  {day:26,title:"Dua for All Needs",ar:"رَبِّ إِنِّي لِمَا أَنزَلْتَ إِلَيَّ مِنْ خَيْرٍ فَقِيرٌ",tr:"Rabbi inni lima anzalta ilayya min khayrin faqeer",en:"My Lord, I am truly in need of whatever good You send down to me.",ref:"Quran 28:24 — Dua of Prophet Musa (AS)",color:"#FFD700",emoji:"🤲"},
+  {day:27,title:"Dua for Righteous End",ar:"رَبَّنَا أَفْرِغْ عَلَيْنَا صَبْرًا وَتَوَفَّنَا مُسْلِمِينَ",tr:"Rabbana afrigh alayna sabran wa tawaffana muslimeen",en:"Our Lord, pour patience upon us and let us die as Muslims.",ref:"Quran 7:126",color:"#7C4DFF",emoji:"🌙"},
+  {day:28,title:"Dua for Jannah and Protection from Jahannam",ar:"اللَّهُمَّ إِنِّي أَسْأَلُكَ الْجَنَّةَ وَأَعُوذُ بِكَ مِنَ النَّارِ",tr:"Allahumma inni as'alukal-jannata wa a'udhu bika minan-nar",en:"O Allah, I ask You for Paradise and seek refuge in You from the Fire.",ref:"Abu Dawud 792 — Tirmidhi 3482",color:"#00BFA5",emoji:"🌿"},
+  {day:29,title:"Dua for Eid — Acceptance",ar:"تَقَبَّلَ اللَّهُ مِنَّا وَمِنكُمْ",tr:"Taqabbalallahu minna wa minkum",en:"May Allah accept (good deeds) from us and from you!",ref:"Ibn Hajar — Al-Fath; companions used to say this",color:"#00E676",emoji:"🎉"},
+  {day:30,title:"Dua for Allah to Accept All Deeds",ar:"رَبَّنَا تَقَبَّلْ مِنَّا إِنَّكَ أَنتَ السَّمِيعُ الْعَلِيمُ",tr:"Rabbana taqabbal minna innaka antas-sami'ul-aleem",en:"Our Lord, accept this from us. Indeed You are the All-Hearing, the All-Knowing.",ref:"Quran 2:127 — Dua of Prophet Ibrahim (AS)",color:"#FFD700",emoji:"🌟"},
+];
+
+// ─── 30 AYAHS DATA ────────────────────────────────────────
+const ayahs30=[
+  {day:1,ar:"شَهْرُ رَمَضَانَ الَّذِي أُنزِلَ فِيهِ الْقُرْآنُ هُدًى لِّلنَّاسِ وَبَيِّنَاتٍ مِّنَ الْهُدَىٰ وَالْفُرْقَانِ",tr:"Shahru Ramadanal-ladhi unzila fihil-Qur'anu hudan lin-nasi wa bayyinatin minal-huda wal-furqan",en:"The month of Ramadan is the one in which the Quran was revealed as guidance for mankind, with clear proofs of guidance and the Criterion.",ref:"Quran 2:185",color:"#FFD700",emoji:"🌙"},
+  {day:2,ar:"وَإِذَا سَأَلَكَ عِبَادِي عَنِّي فَإِنِّي قَرِيبٌ أُجِيبُ دَعْوَةَ الدَّاعِ إِذَا دَعَانِ",tr:"Wa idha sa-alaka ibadi anni fa-inni qareeb, ujeebu da'awatad-da'i idha da'an",en:"And when My servants ask you about Me — indeed I am near. I respond to the call of the caller when he calls upon Me.",ref:"Quran 2:186",color:"#7C4DFF",emoji:"💖"},
+  {day:3,ar:"يَا أَيُّهَا الَّذِينَ آمَنُوا كُتِبَ عَلَيْكُمُ الصِّيَامُ كَمَا كُتِبَ عَلَى الَّذِينَ مِن قَبْلِكُمْ لَعَلَّكُمْ تَتَّقُونَ",tr:"Ya ayyuhallathina amanu kutiba alaykumus-siyamu kama kutiba alal-ladhina min qablikum la'allakum tattaqoon",en:"O you who believe, fasting has been prescribed for you as it was prescribed for those before you, so that you may become righteous.",ref:"Quran 2:183",color:"#00BFA5",emoji:"🌙"},
+  {day:4,ar:"إِنَّ مَعَ الْعُسْرِ يُسْرًا",tr:"Inna ma'al-usri yusra",en:"Indeed, with hardship comes ease.",ref:"Quran 94:6",color:"#00E676",emoji:"🌈"},
+  {day:5,ar:"فَاذْكُرُونِي أَذْكُرْكُمْ وَاشْكُرُوا لِي وَلَا تَكْفُرُونِ",tr:"Fadh-kuruni adh-kurkum washkuru li wa la takfuroon",en:"So remember Me; I will remember you. And be grateful to Me and do not deny Me.",ref:"Quran 2:152",color:"#FFD700",emoji:"📿"},
+  {day:6,ar:"وَهُوَ مَعَكُمْ أَيْنَ مَا كُنتُمْ وَاللَّهُ بِمَا تَعْمَلُونَ بَصِيرٌ",tr:"Wa huwa ma'akum ayna ma kuntum wallahu bima ta'maluna baseer",en:"And He is with you wherever you may be, and Allah is seeing whatever you do.",ref:"Quran 57:4",color:"#FF4081",emoji:"✨"},
+  {day:7,ar:"إِنَّ اللَّهَ مَعَ الصَّابِرِينَ",tr:"Innallaha ma'as-sabireen",en:"Indeed, Allah is with the patient.",ref:"Quran 2:153",color:"#448AFF",emoji:"💪"},
+  {day:8,ar:"وَلَنَبْلُوَنَّكُم بِشَيْءٍ مِّنَ الْخَوْفِ وَالْجُوعِ وَنَقْصٍ مِّنَ الْأَمْوَالِ وَالْأَنفُسِ وَالثَّمَرَاتِ وَبَشِّرِ الصَّابِرِينَ",tr:"Wa lanabluwannakum bishay-im minal-khawfi wal-ju'i wa naqsim minal-amwali wal-anfusi wath-thamarati wa bashshiris-sabirin",en:"And We will surely test you with something of fear and hunger and a loss of wealth, lives, and fruits. But give good tidings to the patient.",ref:"Quran 2:155",color:"#00BFA5",emoji:"⭐"},
+  {day:9,ar:"اللَّهُ نُورُ السَّمَاوَاتِ وَالْأَرْضِ",tr:"Allahu nurus-samawati wal-ard",en:"Allah is the Light of the heavens and the earth.",ref:"Quran 24:35",color:"#FFD700",emoji:"💡"},
+  {day:10,ar:"وَمَن يَتَوَكَّلْ عَلَى اللَّهِ فَهُوَ حَسْبُهُ إِنَّ اللَّهَ بَالِغُ أَمْرِهِ",tr:"Wa man yatawakkal alallahi fa-huwa hasbuh, innallaha balighu amrih",en:"And whoever relies upon Allah — then He is sufficient for him. Indeed, Allah will accomplish His purpose.",ref:"Quran 65:3",color:"#7C4DFF",emoji:"🌟"},
+  {day:11,ar:"إِنَّ الصَّلَاةَ تَنْهَىٰ عَنِ الْفَحْشَاءِ وَالْمُنكَرِ وَلَذِكْرُ اللَّهِ أَكْبَرُ",tr:"Innas-salata tanha anil-fahsha-i wal-munkar, wa ladhikrullahi akbar",en:"Indeed, prayer prohibits immorality and wrongdoing, and the remembrance of Allah is greater.",ref:"Quran 29:45",color:"#FF4081",emoji:"🕌"},
+  {day:12,ar:"وَمَا خَلَقْتُ الْجِنَّ وَالْإِنسَ إِلَّا لِيَعْبُدُونِ",tr:"Wa ma khalaqtul-jinna wal-insa illa liya'budoon",en:"I did not create jinn and mankind except to worship Me.",ref:"Quran 51:56",color:"#448AFF",emoji:"🌟"},
+  {day:13,ar:"لَيْلَةُ الْقَدْرِ خَيْرٌ مِّنْ أَلْفِ شَهْرٍ",tr:"Laylatul-qadri khayrum min alfi shahr",en:"The Night of Decree is better than a thousand months.",ref:"Quran 97:3",color:"#FFD700",emoji:"⭐"},
+  {day:14,ar:"إِنَّا أَنزَلْنَاهُ فِي لَيْلَةِ الْقَدْرِ",tr:"Inna anzalnahu fi laylati-l-qadr",en:"Indeed, We sent it (the Quran) down during the Night of Decree.",ref:"Quran 97:1",color:"#7C4DFF",emoji:"📖"},
+  {day:15,ar:"أَفَلَا يَتَدَبَّرُونَ الْقُرْآنَ وَلَوْ كَانَ مِنْ عِندِ غَيْرِ اللَّهِ لَوَجَدُوا فِيهِ اخْتِلَافًا كَثِيرًا",tr:"Afala yatadabbarunal-Qur'an, wa law kana min indi ghayri-llahi lawajadu fihi-khtilafan kathira",en:"Then do they not reflect upon the Quran? If it had been from any other than Allah, they would have found within it much contradiction.",ref:"Quran 4:82",color:"#00E676",emoji:"🤔"},
+  {day:16,ar:"قُلْ هُوَ اللَّهُ أَحَدٌ ۝ اللَّهُ الصَّمَدُ ۝ لَمْ يَلِدْ وَلَمْ يُولَدْ ۝ وَلَمْ يَكُن لَّهُ كُفُوًا أَحَدٌ",tr:"Qul Huwallahu ahad. Allahus-Samad. Lam yalid wa lam yulad. Wa lam yakun lahu kufuwan ahad.",en:"Say: He is Allah, the One. Allah is the Eternal Refuge. He neither begets nor is born. And there is none comparable to Him.",ref:"Quran 112:1-4",color:"#FF4081",emoji:"☝️"},
+  {day:17,ar:"وَاللَّهُ يُحِبُّ الْمُحْسِنِينَ",tr:"Wallahu yuhibbul-muhsineen",en:"And Allah loves those who do good.",ref:"Quran 3:134",color:"#00BFA5",emoji:"❤️"},
+  {day:18,ar:"وَلَلْآخِرَةُ خَيْرٌ لَّكَ مِنَ الْأُولَىٰ",tr:"Walal-akhiratu khayrun laka minal-oola",en:"And the Hereafter is better for you than the present life.",ref:"Quran 93:4",color:"#FFD700",emoji:"🌙"},
+  {day:19,ar:"وَأَقِيمُوا الصَّلَاةَ وَآتُوا الزَّكَاةَ وَارْكَعُوا مَعَ الرَّاكِعِينَ",tr:"Wa aqimus-salata wa atuz-zakata warkauu ma'ar-raki'in",en:"Establish prayer and give zakah and bow with those who bow (in worship and obedience).",ref:"Quran 2:43",color:"#7C4DFF",emoji:"🕌"},
+  {day:20,ar:"الَّذِينَ يَذْكُرُونَ اللَّهَ قِيَامًا وَقُعُودًا وَعَلَىٰ جُنُوبِهِمْ وَيَتَفَكَّرُونَ فِي خَلْقِ السَّمَاوَاتِ وَالْأَرْضِ",tr:"Alladhina yadhkurunallaha qiyaman wa qu'udan wa ala junubihim wa yatafakkaruna fi khalqis-samawati wal-ard",en:"Those who remember Allah while standing, sitting, and lying on their sides, and who reflect on the creation of the heavens and the earth.",ref:"Quran 3:191",color:"#448AFF",emoji:"📿"},
+  {day:21,ar:"يَا أَيَّتُهَا النَّفْسُ الْمُطْمَئِنَّةُ ۝ ارْجِعِي إِلَىٰ رَبِّكِ رَاضِيَةً مَّرْضِيَّةً ۝ فَادْخُلِي فِي عِبَادِي ۝ وَادْخُلِي جَنَّتِي",tr:"Ya ayyatuhan-nafsul-mutma-innah. Irji'i ila rabbiki radiyatan mardiyyah. Fadkhuli fi ibadi. Wadkhuli jannati.",en:"O peaceful soul! Return to your Lord, well-pleased and pleasing to Him. So enter among My servants. And enter My Paradise.",ref:"Quran 89:27-30",color:"#FFD700",emoji:"🦋"},
+  {day:22,ar:"وَمَن يُؤْمِن بِاللَّهِ يَهْدِ قَلْبَهُ",tr:"Wa man yu'min billahi yahdi qalbah",en:"And whoever believes in Allah — He will guide his heart.",ref:"Quran 64:11",color:"#00BFA5",emoji:"💛"},
+  {day:23,ar:"وَاصْبِرْ فَإِنَّ اللَّهَ لَا يُضِيعُ أَجْرَ الْمُحْسِنِينَ",tr:"Wasbir fa-innallaha la yudi'u ajral-muhsineen",en:"And be patient, for indeed Allah does not allow to be lost the reward of those who do good.",ref:"Quran 11:115",color:"#FF4081",emoji:"🌱"},
+  {day:24,ar:"وَلَذِكْرُ اللَّهِ أَكْبَرُ",tr:"Wa ladhikrullahi akbar",en:"And the remembrance of Allah is greater.",ref:"Quran 29:45",color:"#448AFF",emoji:"🌟"},
+  {day:25,ar:"إِنَّ اللَّهَ وَمَلَائِكَتَهُ يُصَلُّونَ عَلَى النَّبِيِّ يَا أَيُّهَا الَّذِينَ آمَنُوا صَلُّوا عَلَيْهِ وَسَلِّمُوا تَسْلِيمًا",tr:"Innallaha wa mala-ikatahu yusalluna alan-nabiyy, ya ayyuhallathina amanu sallu alayhi wa sallimu taslima",en:"Indeed, Allah and His angels send blessings upon the Prophet. O you who believe, ask Allah to send blessings upon him and grant him peace.",ref:"Quran 33:56",color:"#FFD700",emoji:"🌹"},
+  {day:26,ar:"قُل لَّن يُصِيبَنَا إِلَّا مَا كَتَبَ اللَّهُ لَنَا هُوَ مَوْلَانَا وَعَلَى اللَّهِ فَلْيَتَوَكَّلِ الْمُؤْمِنُونَ",tr:"Qul lan yusibana illa ma kataballahu lana, huwa mawlana, wa alallahi fal-yatawakkalil-mu'minoon",en:"Say, 'Never will we be struck except by what Allah has decreed for us; He is our protector.' And upon Allah let the believers rely.",ref:"Quran 9:51",color:"#7C4DFF",emoji:"🛡️"},
+  {day:27,ar:"وَاشْكُرُوا نِعْمَتَ اللَّهِ إِن كُنتُمْ إِيَّاهُ تَعْبُدُونَ",tr:"Washkuru ni'matallahi in kuntum iyyahu ta'budoon",en:"And be grateful for the blessing of Allah, if it is Him that you worship.",ref:"Quran 16:114",color:"#00E676",emoji:"🌿"},
+  {day:28,ar:"أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ",tr:"Ala bi-dhikrillahi tatma-innul-qulub",en:"Verily, in the remembrance of Allah do hearts find rest.",ref:"Quran 13:28",color:"#FF4081",emoji:"💖"},
+  {day:29,ar:"وَلَسَوْفَ يُعْطِيكَ رَبُّكَ فَتَرْضَىٰ",tr:"Wa la-sawfa yu'tika rabbuka fa-tarda",en:"And your Lord is going to give you, and you will be satisfied.",ref:"Quran 93:5",color:"#448AFF",emoji:"🎉"},
+  {day:30,ar:"تَبَارَكَ الَّذِي نَزَّلَ الْفُرْقَانَ عَلَىٰ عَبْدِهِ لِيَكُونَ لِلْعَالَمِينَ نَذِيرًا",tr:"Tabarakal-ladhi nazzalal-furqana ala abdihi li-yakuna lil-alamina nadhira",en:"Blessed is He who sent down the Criterion (Quran) upon His servant to be a warner to the worlds.",ref:"Quran 25:1",color:"#FFD700",emoji:"📖"},
+];
+
+// ─── 30 ACTIVITIES DATA ───────────────────────────────────
+const acts30=[
+  {day:1,title:"Say Bismillah All Day!",icon:"🌟",desc:"Every time you start eating, drinking, studying, or doing anything new — say Bismillah! Count how many times you say it. Make it a habit for life!",tip:"💡 The Prophet ﷺ said: 'Any important matter that does not begin with Bismillah is cut off from blessing.' (Ibn Majah)",color:"linear-gradient(135deg,#1a1a3e,#2d1b69)"},
+  {day:2,title:"Learn Surah Al-Fatiha",icon:"📖",desc:"Listen to Surah Al-Fatiha (Quran Chapter 1) with a child-friendly recitation on YouTube. Try to memorize the first two verses today! This is the Surah we read in every rak'at of Namaz.",tip:"💡 The Prophet ﷺ called it Umm al-Quran (Mother of the Quran) and said it has no match in any other scripture! (Bukhari 4704)",color:"linear-gradient(135deg,#0d2137,#1a4a6b)"},
+  {day:3,title:"Make a Dua Jar 🏺",icon:"🤲",desc:"Get a jar and small papers. Write 5 duas you want Allah to answer today. Put them in the jar. Read them every day. Tick off the duas Allah answers!",tip:"💡 The Prophet ﷺ said: 'The dua of a fasting person at the time of breaking fast is not rejected.' (Ibn Majah 1753)",color:"linear-gradient(135deg,#1a0d37,#4a1a6b)"},
+  {day:4,title:"Help at Sehri Time",icon:"🌅",desc:"Wake up for Sehri and help your parents prepare the meal! Set the table, bring water, arrange dates. A small act of love earns big rewards!",tip:"💡 The Prophet ﷺ said: 'The best of you are those who are best to their families.' (Tirmidhi 3895)",color:"linear-gradient(135deg,#1a2a0d,#2d6b1a)"},
+  {day:5,title:"Draw Ramadan Decorations",icon:"🎨",desc:"Draw or colour a beautiful crescent moon and stars. Write 'Ramadan Mubarak' in English and Arabic (رَمَضَانُ مُبَارَكٌ). Hang it on your wall as Ramadan decoration!",tip:"💡 Making your home feel special during Ramadan reminds the whole family of this blessed month!",color:"linear-gradient(135deg,#2a1a0d,#6b4a1a)"},
+  {day:6,title:"Learn Ayatul Kursi",icon:"🛡️",desc:"Listen to Ayatul Kursi (Quran 2:255) today on YouTube with a children's recitation. Try to memorize the first sentence: 'Allahu la ilaha illa huwal-hayyul-qayyum.'",tip:"💡 The Prophet ﷺ said: 'Whoever reads Ayatul Kursi after every obligatory prayer, nothing will prevent him from entering Jannah.' (Nasa'i)",color:"linear-gradient(135deg,#1a0d0d,#6b1a1a)"},
+  {day:7,title:"Give Sadaqah Today 💝",icon:"💝",desc:"Ask your parents to help you give sadaqah (charity) today. Even giving food to a neighbour or helping someone counts! Ramadan charity is worth 70x more.",tip:"💡 Ibn Abbas (RA) said: 'The Prophet ﷺ was the most generous of people, and he was most generous in Ramadan.' (Bukhari 6)",color:"linear-gradient(135deg,#0d1a1a,#1a5a5a)"},
+  {day:8,title:"Quran Story Time — Prophet Yusuf",icon:"📚",desc:"Ask your parents to read you the story of Prophet Yusuf (AS) from Surah Yusuf (Chapter 12). It's about patience, forgiveness, and trusting Allah. What is your favourite part?",tip:"💡 Allah called it 'the best of stories' (Quran 12:3). It teaches us that even in hardship, Allah has a plan!",color:"linear-gradient(135deg,#1a1a0d,#5a5a1a)"},
+  {day:9,title:"100 Astaghfar Challenge",icon:"🔄",desc:"Say 'Astaghfirullah' (I seek Allah's forgiveness) 100 times today. Use your fingers or tasbih beads to count! Ask a parent to join you.",tip:"💡 The Prophet ﷺ said he sought forgiveness 100 times a day. He also said istighfar brings rizq, rain and relief from worry. (Abu Dawud 1518)",color:"linear-gradient(135deg,#0d1a0d,#1a5a1a)"},
+  {day:10,title:"Make a 30-Day Ramadan Chart",icon:"📅",desc:"Draw a chart with 30 boxes numbered Day 1 to Day 30. Each day you pray all 5 Namaz, colour that box! Aim to fill all 30 boxes by Eid!",tip:"💡 The Prophet ﷺ said: 'The most beloved deeds to Allah are those done consistently, even if small.' (Bukhari 6465)",color:"linear-gradient(135deg,#1a0d1a,#5a1a5a)"},
+  {day:11,title:"Learn 5 Names of Allah",icon:"✨",desc:"Learn these 5 names today: Ar-Rahman (The Most Merciful), Ar-Raheem (The Especially Merciful), Al-Malik (The King), Al-Quddus (The Holy), As-Salam (The Source of Peace).",tip:"💡 The Prophet ﷺ said: 'Allah has 99 names. Whoever learns them all will enter Paradise.' (Bukhari 2736)",color:"linear-gradient(135deg,#1a1a0d,#3a3a0d)"},
+  {day:12,title:"Cook Iftar Together",icon:"🍽️",desc:"Help your mum or dad prepare one dish for Iftar today! Stir the soup, wash the dates, or arrange the table beautifully. Every act of service for family is worship!",tip:"💡 The Prophet ﷺ said: 'Whoever provides food for a fasting person to break his fast, he will have a reward like his.' (Tirmidhi 807)",color:"linear-gradient(135deg,#1a0d0d,#4a1a0d)"},
+  {day:13,title:"Memorize Surah Al-Ikhlas",icon:"☝️",desc:"Surah Al-Ikhlas (Chapter 112) has only 4 short verses! Listen to it 10 times today, then try to repeat it from memory. It declares the Oneness of Allah.",tip:"💡 The Prophet ﷺ said: 'By Allah, reciting it three times is equivalent to reciting the whole Quran.' (Bukhari 5015)",color:"linear-gradient(135deg,#0d0d1a,#1a1a4a)"},
+  {day:14,title:"Write a Letter to Allah",icon:"📝",desc:"Write a private letter to Allah telling Him: what you are grateful for, what you want forgiven, and your duas for this Ramadan. Pour your heart out — He is always listening!",tip:"💡 Allah says: 'And your Lord said, Call upon Me; I will respond to you.' (Quran 40:60)",color:"linear-gradient(135deg,#1a0d1a,#3a0d3a)"},
+  {day:15,title:"Halfway Through Ramadan! 🎉",icon:"🏅",desc:"Alhamdulillah! You are halfway through Ramadan! Do something extra special today: say 100 SubhanAllah, give sadaqah, read an extra Surah, or make a long heartfelt dua. You are doing amazing!",tip:"💡 The Prophet ﷺ said: 'The middle 10 days of Ramadan are days of forgiveness.' Keep going strong!",color:"linear-gradient(135deg,#1a1a0d,#4a4a0d)"},
+  {day:16,title:"Learn About Prophet Muhammad ﷺ",icon:"🌹",desc:"Ask your parents or teacher to share one story about the Prophet Muhammad ﷺ — his kindness to children, animals, or neighbours. Then try to do one act of kindness like him today!",tip:"💡 Allah says in the Quran: 'And indeed, you are of a great moral character.' (Quran 68:4)",color:"linear-gradient(135deg,#0d1a1a,#0d3a3a)"},
+  {day:17,title:"Pray at the Masjid",icon:"🕌",desc:"Ask your parents to take you to the masjid for at least one prayer today. Feel the peace and beauty of praying in congregation. Greet other Muslims with 'Assalamu Alaykum'!",tip:"💡 The Prophet ﷺ said: 'Prayer in congregation is 27 times more rewarding than prayer alone.' (Bukhari 645)",color:"linear-gradient(135deg,#0d0d1a,#0d0d3a)"},
+  {day:18,title:"Tasbih After Every Namaz",icon:"📿",desc:"After every prayer today, say: SubhanAllah 33 times, Alhamdulillah 33 times, Allahu Akbar 33 times, then La ilaha illallahu wahdahu la shareeka lah once. Use your fingers!",tip:"💡 The Prophet ﷺ said this tasbih is like planting a tree in Paradise after every prayer. (Muslim 597)",color:"linear-gradient(135deg,#1a1a0d,#2a2a0d)"},
+  {day:19,title:"Plan Your Eid Gifts",icon:"🎁",desc:"With your parents, make a list of family and friends to give Eid gifts or cards to. You can make handmade cards with 'Eid Mubarak' written on them — so much more special!",tip:"💡 The Prophet ﷺ said: 'Exchange gifts, for gifts remove rancour from the hearts.' (Bukhari, Al-Adab Al-Mufrad 594)",color:"linear-gradient(135deg,#1a0d1a,#4a0d4a)"},
+  {day:20,title:"Begin the Last 10 Nights!",icon:"⭐",desc:"The last 10 nights of Ramadan are the most special in the whole year! Try to pray extra, make more duas, and look for Laylatul Qadr — especially on the odd nights 21, 23, 25, 27, 29!",tip:"💡 The Prophet ﷺ would spend the last 10 nights in extra worship more than any other time. (Bukhari 2024)",color:"linear-gradient(135deg,#0d0d1a,#1a0d3a)"},
+  {day:21,title:"Seek Laylatul Qadr Tonight!",icon:"🌙",desc:"Tonight is the 21st night — it could be Laylatul Qadr! Stay up a little later, pray 2 extra rak'at, and repeat the special dua: 'Allahumma innaka afuwwun kareemun tuhibbul afwa fa'fu anni!'",tip:"💡 The Prophet ﷺ said: 'Seek Laylatul Qadr in the odd nights of the last ten nights of Ramadan.' (Bukhari 2017)",color:"linear-gradient(135deg,#0d0a1a,#1a0d4a)"},
+  {day:22,title:"Read Surah Al-Qadr",icon:"📖",desc:"Read and memorize Surah Al-Qadr (Chapter 97 — only 5 short verses!). It describes the Night of Power when the Quran was first revealed. Can you memorize all 5 verses today?",tip:"💡 The Prophet ﷺ said: 'Whoever prays on Laylatul Qadr out of faith and hoping for reward will be forgiven all past sins.' (Bukhari 1901)",color:"linear-gradient(135deg,#0d1a0d,#0d3a1a)"},
+  {day:23,title:"Learn About Zakat",icon:"🌾",desc:"Ask your parents to explain what Zakat is: every Muslim who has savings gives 2.5% to the poor. It is one of the 5 Pillars of Islam and purifies your wealth!",tip:"💡 Allah says: 'Take from their wealth a charity by which you purify them.' (Quran 9:103)",color:"linear-gradient(135deg,#1a1a0d,#3a3a0a)"},
+  {day:24,title:"Decorate for Eid! 🎊",icon:"🎊",desc:"Start making Eid decorations! Make banners that say 'Eid Mubarak' and 'Alhamdulillah for Ramadan', paper stars and moons, and colour pictures of masjids. Make your home feel like Eid!",tip:"💡 The Prophet ﷺ would wear his best clothes on Eid to honour the occasion and show gratitude to Allah. (Bukhari)",color:"linear-gradient(135deg,#1a0d0a,#4a1a0a)"},
+  {day:25,title:"Learn Zakat ul-Fitr",icon:"🌾",desc:"Before Eid, every Muslim gives Zakat ul-Fitr — a food donation for the poor. Ask your parents to help your family give this. It is wajib (obligatory) for every Muslim, even children!",tip:"💡 Ibn Abbas (RA) said: The Prophet ﷺ made Zakat ul-Fitr an obligation to purify the fasting person from idle talk and bad deeds. (Abu Dawud 1609)",color:"linear-gradient(135deg,#0d1a1a,#0d3a3a)"},
+  {day:26,title:"Memorize Ayatul Kursi",icon:"🛡️",desc:"Today try to memorize more of Ayatul Kursi (Quran 2:255)! Ask a parent or older sibling to help you practice. It's the greatest verse in the Quran!",tip:"💡 The Prophet ﷺ said: 'The greatest verse in the Quran is Ayatul Kursi.' (Muslim 810)",color:"linear-gradient(135deg,#1a0d1a,#2a0d2a)"},
+  {day:27,title:"Write 10 Things You Are Grateful For",icon:"🌸",desc:"Write 10 blessings Allah has given you — your eyes, your family, your food, your home, your faith. Say Alhamdulillah for each one loudly! Share your list with your family.",tip:"💡 Allah promises: 'If you are grateful, I will surely increase you in blessing.' (Quran 14:7)",color:"linear-gradient(135deg,#0d1a0d,#0d4a1a)"},
+  {day:28,title:"Extra Ibadah — Last Days!",icon:"🤲",desc:"Only 2-3 days of Ramadan left! Increase your Quran recitation, dhikr and duas. Every single minute of these final days earns enormous reward!",tip:"💡 A'ishah (RA) said: 'The Prophet ﷺ would strive more in worship in the last 10 days of Ramadan than at any other time.' (Muslim 1175)",color:"linear-gradient(135deg,#1a1a0d,#2a2a0a)"},
+  {day:29,title:"Prepare for Eid! 🎉",icon:"🎁",desc:"Pack gifts for family and friends. Help cook Eid food. Lay out your Eid clothes. Set your alarm to wake up early for Eid Salah! And make lots and lots of duas tonight!",tip:"💡 The Prophet ﷺ said: 'Exchange gifts, as gifts increase love between each other.' Say Eid Mubarak to everyone!",color:"linear-gradient(135deg,#1a0d0d,#3a0a0a)"},
+  {day:30,title:"🌙 Last Day of Ramadan — Make Every Second Count!",icon:"🌟",desc:"The blessed month is ending. Make lots of duas tonight, cry to Allah, thank Him for blessing you with this Ramadan! Tomorrow is Eid — celebrate with your heart full of gratitude. Alhamdulillah!",tip:"💡 Taqabbalallahu minna wa minkum — May Allah accept from us and from you! Eid Mubarak! 🎉",color:"linear-gradient(135deg,#0d0d1a,#1a1a3a)"},
+];
+
+// ─── RENDER FUNCTIONS ─────────────────────────────────────
+function buildDuas30(){
+  const c=document.getElementById('duas30-content');
+  c.innerHTML=duas30.map(d=>`
+    <div class="day-card" style="--dc:${d.color}">
+      <div class="day-tag">${d.emoji} Day ${d.day} · ${d.ref}</div>
+      <div class="day-title">${d.title}</div>
+      <div class="arabic" style="--cc:${d.color};color:${d.color};border-color:${d.color}25">${d.ar}</div>
+      <div class="translit">${d.tr}</div>
+      <div class="meaning" style="border-color:${d.color}">🌟 ${d.en}</div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">
+      </div>
+    </div>
+  `).join('');
+}
+
+function buildAyahs30(){
+  const c=document.getElementById('ayahs30-content');
+  c.innerHTML=ayahs30.map(a=>`
+    <div class="day-card" style="--dc:${a.color}">
+      <div class="day-tag">${a.emoji} Day ${a.day} · ${a.ref}</div>
+      <div class="day-title">${a.ref}</div>
+      <div class="arabic" style="--cc:${a.color};color:${a.color};border-color:${a.color}25">${a.ar}</div>
+      <div class="translit">${a.tr}</div>
+      <div class="meaning" style="border-color:${a.color}">✨ ${a.en}</div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">
+      </div>
+    </div>
+  `).join('');
+}
+
+function buildActivities30(){
+  const c=document.getElementById('activities30-content');
+  c.innerHTML=acts30.map(a=>`
+    <div class="act-card" style="background:${a.color}">
+      <span class="act-icon">${a.icon}</span>
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
+        <span style="background:rgba(255,255,255,.15);color:white;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:800;letter-spacing:1px">DAY ${a.day}</span>
+      </div>
+      <div class="act-title">${a.title}</div>
+      <div class="act-desc">${a.desc}</div>
+      <div class="act-tip">${a.tip}</div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px">
+      </div>
+    </div>
+  `).join('');
+}
+
+// ─── INIT ─────────────────────────────────────────────────
+generateStars();
+buildDuas30();
+buildAyahs30();
+buildActivities30();
+
+// ─── DOWNLOAD ─────────────────────────────────────────────
+function downloadApp(){
+  const html=document.documentElement.outerHTML;
+  const blob=new Blob([html],{type:'text/html;charset=utf-8'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;
+  a.download='Little-Muslims-Islamic-Kids-App.html';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+</script>
+</body>
+</html>
